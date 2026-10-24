@@ -1,0 +1,77 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.19.0
+2 info using node@v24.21.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:C:\ConfidentialProjects\coaching-class-admin\.npmrc
+5 silly config load:file:C:\Users\Aditya\.npmrc
+6 silly config load:file:C:\Users\Aditya\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install
+8 verbose argv "install" "--fetch-retries" "0" "--fetch-timeout" "20000" "--cache" ".npm-cache"
+9 verbose logfile logs-max:10 dir:C:\ConfidentialProjects\coaching-class-admin\.npm-cache\_logs\2026-10-20T05_07_02_708Z-
+10 verbose logfile C:\ConfidentialProjects\coaching-class-admin\.npm-cache\_logs\2026-10-20T05_07_02_708Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 silly idealTree buildDeps
+14 silly fetch manifest concurrently@^9.2.1
+15 silly packumentCache full:https://registry.npmjs.org/concurrently cache-miss
+16 http fetch GET https://registry.npmjs.org/npm attempt 1 failed with EACCES
+17 http fetch GET https://registry.npmjs.org/concurrently attempt 1 failed with EACCES
+18 silly placeDep ROOT @class-mgmt/client@0.0.0 OK for: class-mgmt-system@1.0.0 want: file:C:\ConfidentialProjects\coaching-class-admin\client
+19 silly placeDep ROOT @class-mgmt/server@1.0.0 OK for: class-mgmt-system@1.0.0 want: file:C:\ConfidentialProjects\coaching-class-admin\server
+20 silly placeDep ROOT concurrently@ OK for: class-mgmt-system@1.0.0 want: ^9.2.1
+21 silly fetch manifest better-sqlite3@^12.0.0
+22 silly packumentCache full:https://registry.npmjs.org/better-sqlite3 cache-miss
+23 http fetch GET https://registry.npmjs.org/better-sqlite3 attempt 1 failed with EACCES
+24 silly fetch manifest cors@^2.8.5
+25 silly packumentCache full:https://registry.npmjs.org/cors cache-miss
+26 http fetch GET https://registry.npmjs.org/cors attempt 1 failed with EACCES
+27 silly fetch manifest dotenv@^17.0.0
+28 silly packumentCache full:https://registry.npmjs.org/dotenv cache-miss
+29 http fetch GET https://registry.npmjs.org/dotenv attempt 1 failed with EACCES
+30 silly fetch manifest express@^5.1.0
+31 silly packumentCache full:https://registry.npmjs.org/express cache-miss
+32 http fetch GET https://registry.npmjs.org/express attempt 1 failed with EACCES
+33 silly fetch manifest nodemon@^3.1.10
+34 silly packumentCache full:https://registry.npmjs.org/nodemon cache-miss
+35 http fetch GET https://registry.npmjs.org/nodemon attempt 1 failed with EACCES
+36 silly placeDep server better-sqlite3@ OK for: @class-mgmt/server@1.0.0 want: ^12.0.0
+37 silly placeDep server cors@ OK for: @class-mgmt/server@1.0.0 want: ^2.8.5
+38 silly placeDep server dotenv@ OK for: @class-mgmt/server@1.0.0 want: ^17.0.0
+39 silly placeDep server express@ OK for: @class-mgmt/server@1.0.0 want: ^5.1.0
+40 silly placeDep server nodemon@ OK for: @class-mgmt/server@1.0.0 want: ^3.1.10
+41 verbose type system
+42 verbose stack FetchError: request to https://registry.npmjs.org/concurrently failed, reason: 
+42 verbose stack     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+42 verbose stack     at ClientRequest.emit (node:events:514:28)
+42 verbose stack     at emitErrorEvent (node:_http_client:114:11)
+42 verbose stack     at _destroy (node:_http_client:1167:9)
+42 verbose stack     at onSocketNT (node:_http_client:1188:5)
+42 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:91:21)
+43 error code EACCES
+44 error errno EACCES
+45 error FetchError: request to https://registry.npmjs.org/concurrently failed, reason: 
+45 error     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+45 error     at ClientRequest.emit (node:events:514:28)
+45 error     at emitErrorEvent (node:_http_client:114:11)
+45 error     at _destroy (node:_http_client:1167:9)
+45 error     at onSocketNT (node:_http_client:1188:5)
+45 error     at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {
+45 error   code: 'EACCES',
+45 error   errno: 'EACCES',
+45 error   type: 'system',
+45 error   requiredBy: '.'
+45 error }
+46 error
+46 error The operation was rejected by your operating system.
+46 error It's possible that the file was already in use (by a text editor or antivirus), or that you lack permissions to access it.
+46 error
+46 error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator.
+47 silly unfinished npm timer reify 1792472822921
+48 silly unfinished npm timer reify:loadTrees 1792472822921
+49 verbose cwd C:\ConfidentialProjects\coaching-class-admin
+50 verbose os Windows_NT 10.0.26200
+51 verbose node v24.21.0
+52 verbose npm  v11.19.0
+53 verbose exit 1
+54 verbose code 1
+55 error A complete log of this run can be found in: C:\ConfidentialProjects\coaching-class-admin\.npm-cache\_logs\2026-10-20T05_07_02_708Z-debug-0.log

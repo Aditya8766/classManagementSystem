@@ -1,0 +1,20 @@
+.enquiry-added td {
+  color: #68758a;
+  background: #f5f7fa;
+}
+.enquiry-added button:disabled {
+  opacity: 1;
+  color: #68758a;
+  cursor: not-allowed;
+}
+.workspace-tiles a.workspace-tile.active {
+  background: #285fce;
+  color: white;
+}
+.workspace-tiles a.workspace-tile.active::after {
+  display: none;
+}
+.tile-icon svg {
+  width: 30px;
+  height: 30px;
+}

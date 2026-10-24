@@ -1,0 +1,24 @@
+{
+  "name": "class-mgmt-system",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "format": "prettier --write . && prettier --write server/enquiry-apps-script.gs --parser babel",
+    "format:check": "prettier --check . && prettier --check server/enquiry-apps-script.gs --parser babel",
+    "dev": "concurrently --kill-others -n client,server -c cyan,green \"npm run dev:client\" \"npm run dev:server\"",
+    "dev:client": "npm run dev --workspace client",
+    "dev:server": "npm run dev --workspace server",
+    "build": "npm run build --workspace client",
+    "lint": "npm run lint --workspace client",
+    "test": "npm run test --workspace server && node --test client/src/utils/rules.test.js",
+    "start": "npm run start --workspace server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "3.6.2"
+  }
+}

@@ -1,0 +1,324 @@
+﻿.flow-header {
+  height: auto;
+  min-height: 86px;
+  padding: 20px 5%;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.flow-header .brand {
+  flex-wrap: wrap;
+}
+.flow-main {
+  max-width: 1280px;
+  padding: 38px 28px;
+}
+.local-label {
+  font-size: 12px;
+  color: #66758d;
+}
+.company-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+.company-card {
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+.company-card h2 {
+  font-size: 21px;
+}
+.company-card p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.company-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #edf3ff;
+  color: #3268ce;
+  border-radius: 12px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.workspace-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 30px;
+}
+.workspace-sidebar {
+  background: white;
+  border: 1px solid #e6eaf0;
+  border-radius: 10px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.workspace-sidebar > p {
+  margin-top: 12px;
+}
+.workspace-sidebar nav {
+  margin-top: 25px;
+  gap: 0;
+}
+.current-section {
+  padding: 12px;
+  background: #edf3ff;
+  color: #3268ce;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.module-placeholder {
+  padding: 14px 4px;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.module-placeholder small {
+  font-size: 10px;
+}
+.context-card {
+  padding: 28px;
+  overflow-wrap: anywhere;
+}
+.context-card h2 {
+  font-size: 25px;
+  margin: 8px 0;
+}
+.context-card p {
+  margin-bottom: 28px;
+}
+.flow-app .form-note {
+  color: #66758d;
+}
+.flow-app .field {
+  font-size: 13px;
+}
+.flow-app dialog {
+  max-width: 620px;
+}
+.flow-app footer {
+  gap: 12px;
+}
+.flow-app .notice {
+  font-size: 13px;
+}
+.flow-app .empty {
+  padding: 55px 24px;
+}
+.flow-app .page-head p {
+  font-size: 14px;
+}
+.flow-app .page-head {
+  margin-bottom: 28px;
+}
+@media (max-width: 700px) {
+  .flow-main {
+    padding: 25px 16px;
+  }
+  .flow-header {
+    padding: 18px 16px;
+  }
+  .local-label {
+    font-size: 11px;
+  }
+  .workspace-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .workspace-sidebar nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .current-section {
+    grid-column: 1/-1;
+  }
+  .company-grid {
+    grid-template-columns: 1fr;
+  }
+  .context-card {
+    padding: 22px;
+  }
+  .flow-app .page-head {
+    gap: 15px;
+  }
+  .flow-app .form-footer {
+    justify-content: flex-end;
+  }
+}
+
+.flow-main {
+  max-width: none;
+  width: 100%;
+  padding: 30px clamp(16px, 3vw, 56px);
+}
+.workspace-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+.workspace-context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.workspace-context > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.workspace-context span {
+  color: #66758d;
+  font-size: 13px;
+}
+.workspace-context .card-actions {
+  padding: 0;
+  margin: 0;
+}
+.workspace-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+.workspace-tile {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #dfe6f1;
+  border-radius: 16px;
+  color: #53647c;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.tile-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+.workspace-tile:hover {
+  background: #edf3ff;
+  transform: translateY(-2px);
+}
+.workspace-tile.active {
+  background: #285fce;
+  color: #fff;
+  border-color: #285fce;
+  box-shadow: 0 6px 18px #285fce25;
+}
+.workspace-tile small {
+  font-size: 10px;
+  font-weight: 400;
+}
+.workspace-tile:focus-visible {
+  outline: 3px solid #81a8ff;
+  outline-offset: 3px;
+}
+.workspace-content {
+  min-width: 0;
+}
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 18px;
+  padding: 20px;
+}
+.student-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e2e8f1;
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+.student-card dl {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.student-card dt {
+  font-size: 11px;
+  color: #66758d;
+  margin-bottom: 4px;
+}
+.student-card dd {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.student-card .card-actions {
+  gap: 8px;
+}
+.import-heading {
+  margin: 32px 0 16px;
+  font-size: 20px;
+}
+.flow-app textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px;
+  border: 1px solid #dce3ed;
+  border-radius: 6px;
+  font: inherit;
+}
+.flow-app dialog {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+@media (min-width: 1600px) {
+  .workspace-tiles {
+    grid-template-columns: repeat(9, minmax(120px, 180px));
+  }
+}
+@media (max-width: 600px) {
+  .workspace-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .workspace-tile {
+    font-size: 11px;
+    padding: 10px;
+    gap: 7px;
+    border-radius: 12px;
+  }
+  .tile-icon {
+    font-size: 24px;
+  }
+  .student-grid {
+    padding: 12px;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+}
