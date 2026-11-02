@@ -51,9 +51,9 @@ export function pipelineService(db, workspace) {
     move(companyId, yearId, id, stage) {
       const row = record(companyId, yearId, id)
       const allowed = {
-        enquiry: ['demo', 'deleted'],
-        demo: ['admission', 'promotional', 'deleted'],
-        admission: ['deleted'],
+        enquiry: ['demo', 'promotional'],
+        demo: ['admission', 'promotional'],
+        admission: ['promotional'],
         promotional: ['deleted'],
       }
       if (!allowed[row.stage]?.includes(stage))
@@ -61,11 +61,30 @@ export function pipelineService(db, workspace) {
           409,
           'This student has already moved or this transition is not allowed. Refresh the section.',
         )
+      if (stage === 'deleted') return this.remove(companyId, yearId, id)
       const result = db
         .prepare('UPDATE enquiries SET stage = ? WHERE id = ? AND yearId = ? AND stage = ?')
         .run(stage, id, yearId, row.stage)
       if (!result.changes) fail(409, 'Student status changed. Refresh and try again.')
+      if (stage === 'admission')
+        db.prepare("UPDATE enquiries SET admittedAt = ? WHERE id = ? AND admittedAt = ''").run(
+          new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()),
+          id,
+        )
       return { id, stage }
+    },
+    remove(companyId, yearId, id) {
+      const row = record(companyId, yearId, id)
+      if (row.stage !== 'promotional') return this.move(companyId, yearId, id, 'promotional')
+      db.transaction(() => {
+        db.prepare('DELETE FROM attendance_entries WHERE studentId = ?').run(id)
+        db.prepare('DELETE FROM attendance_messages WHERE studentId = ?').run(id)
+        // Retain only an import tombstone so the Google response is not reimported.
+        db.prepare(
+          "UPDATE enquiries SET stage = 'deleted', answers = '{}', notes = '', demoAt = '', admittedAt = '' WHERE id = ?",
+        ).run(id)
+      })()
+      return { id, stage: 'deleted' }
     },
   }
 }

@@ -6,6 +6,8 @@ import { pathToFileURL } from 'node:url'
 import { openDatabase, serverRoot } from './config/database.js'
 import { workspaceRoutes } from './routes/workspace.js'
 import { errorHandler } from './middleware/errors.js'
+import { attendanceService } from './services/attendance.js'
+import { workspaceService } from './services/workspace.js'
 
 dotenv.config({ path: resolve(serverRoot, '.env'), quiet: true })
 export function createApp(db) {
@@ -14,7 +16,10 @@ export function createApp(db) {
     .split(',')
     .map((value) => value.trim())
   app.use(cors({ origin: origins }))
-  app.use(express.json({ limit: '32kb' }))
+  app.use((req, res, next) => {
+    if (/\/attendance\/recognize\/?$/.test(req.path)) return next()
+    return express.json({ limit: '256kb' })(req, res, next)
+  })
   app.use('/api', workspaceRoutes(db))
   app.use((req, res) =>
     res.status(404).json({ success: false, error: { message: 'Endpoint not found.' } }),
@@ -29,11 +34,30 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const server = createApp(db).listen(port, host, () =>
     console.log(`API running at http://${host}:${port}/api`),
   )
-  const shutdown = () =>
+  const attendance = attendanceService(db, workspaceService(db))
+  let sending = false
+  const tick = async () => {
+    if (sending) return
+    sending = true
+    try {
+      attendance.monthly()
+      await attendance.deliver()
+    } catch (error) {
+      console.error('Attendance messages:', error.message)
+    } finally {
+      sending = false
+    }
+  }
+  const timer = setInterval(tick, 60000)
+  timer.unref()
+  void tick()
+  const shutdown = () => {
+    clearInterval(timer)
     server.close(() => {
       db.close()
       process.exit(0)
     })
+  }
   process.on('SIGINT', shutdown)
   process.on('SIGTERM', shutdown)
 }

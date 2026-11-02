@@ -35,15 +35,21 @@ test('student pipeline preserves edits, isolates workspaces and enforces exclusi
     pipeline.move(company.id, year.id, record.id, 'admission')
     assert.equal(pipeline.list(company.id, year.id, 'demo').length, 0)
     assert.equal(pipeline.list(company.id, year.id, 'admission').length, 1)
-    assert.throws(() => pipeline.move(company.id, year.id, record.id, 'promotional'), /not allowed/)
+    pipeline.remove(company.id, year.id, record.id)
+    assert.equal(pipeline.list(company.id, year.id, 'admission').length, 0)
+    assert.equal(pipeline.list(company.id, year.id, 'promotional').length, 1)
     const second = { ...record, id: 'b'.repeat(64) }
     addEnquiry(db, second, year.id)
     pipeline.move(company.id, year.id, second.id, 'demo')
     pipeline.move(company.id, year.id, second.id, 'promotional')
     assert.equal(pipeline.list(company.id, year.id, 'demo').length, 0)
+    assert.equal(pipeline.list(company.id, year.id, 'promotional').length, 2)
+    pipeline.remove(company.id, year.id, second.id)
     assert.equal(pipeline.list(company.id, year.id, 'promotional').length, 1)
-    pipeline.move(company.id, year.id, second.id, 'deleted')
-    assert.equal(pipeline.list(company.id, year.id, 'promotional').length, 0)
+    assert.equal(
+      db.prepare('SELECT answers FROM enquiries WHERE id = ?').get(second.id).answers,
+      '{}',
+    )
     assert.equal(addEnquiry(db, second, year.id).alreadyAdded, true)
     assert.throws(
       () => pipeline.edit(company.id, year.id, record.id, { row: ['Wrong length'] }),

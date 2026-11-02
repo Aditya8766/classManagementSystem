@@ -8,6 +8,7 @@ import { request } from './utils/api'
 import EnquiryPreview from './pages/EnquiryPreview'
 import LocalSettings from './pages/LocalSettings'
 import StudentPipeline from './pages/StudentPipeline'
+import Attendance from './pages/Attendance'
 import {
   LayoutDashboard,
   MessageSquare,
@@ -25,11 +26,11 @@ const modules = [
   ['enquiry', 'Enquiry', <MessageSquare />],
   ['demos', 'Demo Sessions', <CalendarDays />],
   ['admissions', 'Admissions', <GraduationCap />],
-  ['promotional', 'Promotional List', <Megaphone />],
   ['attendance', 'Attendance', <ClipboardCheck />],
   ['results', 'Test Results', <FileChartColumn />],
   ['fees', 'Fees Status', <Wallet />],
   ['cancellation', 'Admission Cancellation', <UserRoundMinus />],
+  ['promotional', 'Promotional List', <Megaphone />],
 ]
 function Empty({ children }) {
   return <div className="panel empty">{children}</div>
@@ -340,7 +341,7 @@ function CompanyRoute({ data, commit, dashboard = false, section = 'dashboard' }
         <div>
           <strong>{company.name}</strong>
           <span>
-            Academic year {year.start}?{year.start + 1}
+            Academic year {year.start}-{year.start + 1}
           </span>
         </div>
         <div className="card-actions">
@@ -364,15 +365,15 @@ function CompanyRoute({ data, commit, dashboard = false, section = 'dashboard' }
               {icon}
             </span>
             <span>{label}</span>
-            {['attendance', 'results', 'fees', 'cancellation'].includes(path) && (
-              <small>Coming soon</small>
-            )}
+            {['results', 'fees', 'cancellation'].includes(path) && <small>Coming soon</small>}
           </Link>
         ))}
       </nav>
       <section className="workspace-content">
         {section === 'enquiry' ? (
           <EnquiryPreview key={base} />
+        ) : section === 'attendance' ? (
+          <Attendance key={base} />
         ) : stage ? (
           <StudentPipeline key={base + stage} stage={stage} />
         ) : section === 'dashboard' ? (
@@ -389,7 +390,7 @@ function CompanyRoute({ data, commit, dashboard = false, section = 'dashboard' }
               <h2>
                 {year.start}-{year.start + 1}
               </h2>
-              <p className="notice">Enquiry ? Demo session ? Admission or Promotional list</p>
+              <p className="notice">Enquiry - Demo session - Admission or Promotional list</p>
             </div>
           </>
         ) : (

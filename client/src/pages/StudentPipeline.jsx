@@ -64,12 +64,12 @@ export default function StudentPipeline({ stage }) {
     setBusy(true)
     setError('')
     try {
-      await request(
+      const result = await request(
         `${base}/records/${action.record.id}${action.stage === 'deleted' ? '' : '/move'}`,
         action.stage === 'deleted' ? 'DELETE' : 'POST',
         action.stage === 'deleted' ? undefined : { stage: action.stage },
       )
-      const destination = action.stage
+      const destination = result.stage
       setRecords((rows) => rows.filter((row) => row.id !== action.record.id))
       setAction(null)
       if (destination !== 'deleted')
@@ -180,16 +180,13 @@ export default function StudentPipeline({ stage }) {
                       >
                         Confirmed → Admission
                       </button>
-                      <button onClick={() => setAction({ record, stage: 'promotional' })}>
-                        Not interested → Promotional
-                      </button>
                     </>
                   )}
                   <button
                     className="danger-text"
                     onClick={() => setAction({ record, stage: 'deleted' })}
                   >
-                    Delete
+                    {stage === 'promotional' ? 'Delete permanently' : 'Delete'}
                   </button>
                 </div>
               </article>
@@ -258,7 +255,9 @@ export default function StudentPipeline({ stage }) {
         <Modal
           title={
             action.stage === 'deleted'
-              ? 'Delete student record?'
+              ? stage === 'promotional'
+                ? 'Delete permanently?'
+                : 'Delete student record?'
               : `Move to ${titles[action.stage]}?`
           }
           onClose={() => !busy && setAction(null)}
@@ -266,7 +265,9 @@ export default function StudentPipeline({ stage }) {
           <div className="modal-content">
             <p>
               {action.stage === 'deleted'
-                ? 'This removes the student from this section. The original Google response stays marked as imported.'
+                ? stage === 'promotional'
+                  ? 'This permanently removes the saved student details and attendance. This cannot be undone. The original Google response remains marked as imported.'
+                  : 'This removes the student from this section and moves them to the Promotional List with their saved details.'
                 : `The student will leave ${titles[stage].toLowerCase()} and appear in ${titles[action.stage].toLowerCase()} with all saved details.`}
             </p>
             {error && (

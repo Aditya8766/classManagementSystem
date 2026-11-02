@@ -3,11 +3,54 @@ import { respond } from '../controllers/workspace.js'
 import { workspaceService } from '../services/workspace.js'
 import { fetchEnquiries, enquiryRecords, addEnquiry } from '../services/enquiries.js'
 import { pipelineService } from '../services/pipeline.js'
+import express from 'express'
+import { attendanceService } from '../services/attendance.js'
+import { recognizeAttendance } from '../services/attendance-ocr.js'
 
 export function workspaceRoutes(db) {
   const router = Router(),
     service = workspaceService(db)
   const pipeline = pipelineService(db, service)
+  const attendance = attendanceService(db, service)
+  const attendancePath = '/companies/:companyId/years/:yearId/attendance'
+  router.get(
+    attendancePath,
+    respond((req) => attendance.get(req.params.companyId, req.params.yearId, req.query.date)),
+  )
+  router.post(
+    attendancePath + '/confirm',
+    respond((req) => attendance.confirm(req.params.companyId, req.params.yearId, req.body)),
+  )
+  router.post(
+    attendancePath + '/recognize',
+    express.json({ limit: '15mb' }),
+    async (req, res, next) => {
+      try {
+        service.year(req.params.companyId, req.params.yearId)
+        const data = await recognizeAttendance(req.body)
+        service.year(req.params.companyId, req.params.yearId)
+        res.json({ success: true, data })
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+  router.get(
+    attendancePath + '/report',
+    respond((req) =>
+      attendance.report(
+        req.params.companyId,
+        req.params.yearId,
+        req.query.from,
+        req.query.to,
+        req.query.studentId,
+      ),
+    ),
+  )
+  router.post(
+    attendancePath + '/messages',
+    respond((req) => attendance.sendReport(req.params.companyId, req.params.yearId, req.body)),
+  )
   const recordsPath = '/companies/:companyId/years/:yearId/records'
   router.get(
     recordsPath,
@@ -27,9 +70,7 @@ export function workspaceRoutes(db) {
   )
   router.delete(
     recordsPath + '/:id',
-    respond((req) =>
-      pipeline.move(req.params.companyId, req.params.yearId, req.params.id, 'deleted'),
-    ),
+    respond((req) => pipeline.remove(req.params.companyId, req.params.yearId, req.params.id)),
   )
   router.get('/enquiries', async (req, res) => {
     res.set('Cache-Control', 'no-store')

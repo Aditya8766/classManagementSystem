@@ -1,0 +1,134 @@
+.attendance-page {
+  display: grid;
+  gap: 20px;
+}
+.attendance-page .panel {
+  padding: 24px;
+}
+.attendance-page h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.attendance-page .toolbar {
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+}
+.attendance-page .field {
+  min-width: 180px;
+}
+.attendance-upload {
+  margin: 20px 0 14px;
+}
+.attendance-page .table-wrap {
+  overflow-x: auto;
+  margin: 16px 0;
+}
+.attendance-page table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.attendance-page th,
+.attendance-page td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.attendance-page th {
+  background: #f8fafc;
+  font-size: 13px;
+}
+.attendance-page select {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  max-width: 100%;
+}
+.attendance-mark.present {
+  background: #ecfdf5;
+  color: #166534;
+}
+.attendance-mark.absent {
+  background: #fff1f2;
+  color: #be123c;
+}
+.attendance-name {
+  color: #4338ca;
+  text-align: left;
+}
+.attendance-preview {
+  margin-top: 20px;
+}
+.attendance-preview summary {
+  cursor: pointer;
+}
+.attendance-preview img {
+  max-width: 100%;
+  max-height: 600px;
+  object-fit: contain;
+  margin-top: 16px;
+}
+.attendance-preview iframe {
+  width: 100%;
+  height: 550px;
+  border: 0;
+  margin-top: 16px;
+}
+.attendance-student-report {
+  max-height: 65vh;
+  overflow: auto;
+}
+.attendance-student-report table {
+  width: 100%;
+  text-align: left;
+}
+@media (max-width: 640px) {
+  .attendance-page .panel {
+    padding: 16px;
+  }
+  .attendance-page th,
+  .attendance-page td {
+    padding: 10px 8px;
+  }
+}
+@media print {
+  .flow-header,
+  .workspace-context,
+  .workspace-tiles,
+  .flow-main > footer,
+  .attendance-controls,
+  .attendance-delivery,
+  .attendance-page > .panel:not(.attendance-report),
+  .attendance-page button,
+  .attendance-page .page-head,
+  .attendance-page > .notice {
+    display: none !important;
+  }
+  body:has(.attendance-student-report) .attendance-page > :not(dialog) {
+    display: none !important;
+  }
+  .attendance-student-report {
+    max-height: none;
+    overflow: visible;
+  }
+  dialog:has(.attendance-student-report) {
+    position: static !important;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    max-height: none !important;
+    width: 100% !important;
+  }
+  dialog::backdrop {
+    background: white;
+  }
+  dialog:has(.attendance-student-report) .form-footer,
+  dialog .modal-head button {
+    display: none !important;
+  }
+  .attendance-page .panel {
+    border: 0;
+    box-shadow: none;
+  }
+}
