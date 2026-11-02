@@ -2,6 +2,17 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Modal, PageHead } from '../components/UI'
 import { request } from '../utils/api'
+import { AnswerValue } from '../components/StudentPhoto'
+import AdmissionFields from '../components/AdmissionFields'
+
+const emptyAdmission = {
+  totalFees: '',
+  discount: '0',
+  installments: '1',
+  paid: '0',
+  course: '',
+  session: '',
+}
 
 const titles = {
   enquiry: 'Saved enquiries',
@@ -21,6 +32,7 @@ export default function StudentPipeline({ stage }) {
     [editor, setEditor] = useState(null),
     [action, setAction] = useState(null),
     [busy, setBusy] = useState(false)
+  const [admission, setAdmission] = useState(emptyAdmission)
   useEffect(() => {
     let active = true
     request(`${base}/records?stage=${stage}`)
@@ -50,6 +62,7 @@ export default function StudentPipeline({ stage }) {
         row: editor.answers.row,
         demoAt: editor.demoAt,
         notes: editor.notes,
+        ...(stage === 'admission' ? { admission: editor } : {}),
       })
       setEditor(null)
       setVersion((v) => v + 1)
@@ -67,7 +80,9 @@ export default function StudentPipeline({ stage }) {
       const result = await request(
         `${base}/records/${action.record.id}${action.stage === 'deleted' ? '' : '/move'}`,
         action.stage === 'deleted' ? 'DELETE' : 'POST',
-        action.stage === 'deleted' ? undefined : { stage: action.stage },
+        action.stage === 'deleted'
+          ? undefined
+          : { stage: action.stage, ...(action.stage === 'admission' ? admission : {}) },
       )
       const destination = result.stage
       setRecords((rows) => rows.filter((row) => row.id !== action.record.id))
@@ -139,7 +154,9 @@ export default function StudentPipeline({ stage }) {
                   {record.answers.headers.map((header, i) => (
                     <div key={i}>
                       <dt>{header || `Answer ${i + 1}`}</dt>
-                      <dd>{record.answers.row[i] || '—'}</dd>
+                      <dd>
+                        <AnswerValue header={header} value={record.answers.row[i]} />
+                      </dd>
                     </div>
                   ))}
                   {record.demoAt && (
@@ -155,6 +172,17 @@ export default function StudentPipeline({ stage }) {
                     </div>
                   )}
                 </dl>
+                {stage === 'admission' && (
+                  <p className="notice">
+                    Course {record.course || 'Unassigned'} · {record.session || 'Unassigned'}
+                    <br />
+                    Total ₹{record.totalFees} · Discount ₹{record.discount} · {record.installments}{' '}
+                    installments
+                    <br />
+                    Paid ₹{record.paid} · Balance ₹
+                    {Math.round((record.totalFees - record.discount - record.paid) * 100) / 100}
+                  </p>
+                )}
                 <div className="card-actions">
                   <button
                     onClick={() => {
@@ -176,7 +204,10 @@ export default function StudentPipeline({ stage }) {
                     <>
                       <button
                         className="primary"
-                        onClick={() => setAction({ record, stage: 'admission' })}
+                        onClick={() => {
+                          setAdmission({ ...emptyAdmission })
+                          setAction({ record, stage: 'admission' })
+                        }}
                       >
                         Confirmed → Admission
                       </button>
@@ -235,6 +266,7 @@ export default function StudentPipeline({ stage }) {
                 />
               </label>
             </div>
+            {stage === 'admission' && <AdmissionFields value={editor} onChange={setEditor} />}
             {error && (
               <p className="error" role="alert">
                 {error}
@@ -263,6 +295,9 @@ export default function StudentPipeline({ stage }) {
           onClose={() => !busy && setAction(null)}
         >
           <div className="modal-content">
+            {action.stage === 'admission' && (
+              <AdmissionFields value={admission} onChange={setAdmission} />
+            )}
             <p>
               {action.stage === 'deleted'
                 ? stage === 'promotional'

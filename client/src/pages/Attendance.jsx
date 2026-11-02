@@ -2,19 +2,13 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Modal, PageHead } from '../components/UI'
 import { request } from '../utils/api'
-import { matchStudent } from '../utils/attendanceRecognition'
+import { Link } from 'react-router-dom'
+import AdmissionFields from '../components/AdmissionFields'
 import './Attendance.css'
+import { attendancePeriod } from '../utils/attendancePeriod'
 
 const localToday = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
-function readFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve({ name: file.name, data: reader.result })
-    reader.onerror = () => reject(new Error('Unable to read the selected file.'))
-    reader.readAsDataURL(file)
-  })
-}
 function exportCsv(rows, filename) {
   const cell = (value) =>
     '"' +
@@ -41,20 +35,40 @@ export default function Attendance() {
   const [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false)
-  const [progress, setProgress] = useState('')
   const [loading, setLoading] = useState(true),
     [version, setVersion] = useState(0),
     [dirty, setDirty] = useState(false)
-  const [files, setFiles] = useState([]),
-    [recognized, setRecognized] = useState([]),
-    [preview, setPreview] = useState(null)
   const [confirm, setConfirm] = useState(false),
     [sendMessages, setSendMessages] = useState(false)
+  const [period, setPeriod] = useState('monthly'),
+    [week, setWeek] = useState(localToday)
   const [month, setMonth] = useState(localToday().slice(0, 7)),
     [reports, setReports] = useState([]),
     [student, setStudent] = useState(null)
   const [history, setHistory] = useState(null),
     [reportLoading, setReportLoading] = useState(false)
+  const range = attendancePeriod(period, period === 'monthly' ? month : week)
+  const reportKey = `${range.from}:${range.to}:${version}`
+  const [loadedReportKey, setLoadedReportKey] = useState('')
+  const [newStudent, setNewStudent] = useState(null)
+  async function addStudent(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      await request(base.replace('/attendance', '/records'), 'POST', newStudent)
+      setNewStudent(null)
+      setLoading(true)
+      setVersion((v) => v + 1)
+      setNotice(
+        'Student admitted. Attendance is available from today. Select today to mark this student.',
+      )
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
   useEffect(() => {
     let active = true
     request(`${base}?date=${date}`)
@@ -63,7 +77,6 @@ export default function Attendance() {
         setData(result)
         setMarks(Object.fromEntries(result.entries.map((entry) => [entry.studentId, entry.status])))
         setDirty(false)
-        setRecognized([])
       })
       .catch((e) => {
         if (active) setError(e.message)
@@ -76,18 +89,15 @@ export default function Attendance() {
     }
   }, [base, date, version])
   useEffect(() => {
-    if (!preview) return
-    return () => URL.revokeObjectURL(preview.url)
-  }, [preview])
-  useEffect(() => {
     let active = true
     if (!/^\d{4}-\d{2}$/.test(month)) return
-    const end = new Date(`${month}-01T00:00:00Z`)
-    end.setUTCMonth(end.getUTCMonth() + 1)
-    end.setUTCDate(0)
-    request(`${base}/report?from=${month}-01&to=${end.toISOString().slice(0, 10)}`)
+    const { from, to } = attendancePeriod(period, period === 'monthly' ? month : week)
+    request(`${base}/report?from=${from}&to=${to}`)
       .then((rows) => {
-        if (active) setReports(rows)
+        if (active) {
+          setReports(rows)
+          setLoadedReportKey(reportKey)
+        }
       })
       .catch((e) => {
         if (active) setError(e.message)
@@ -95,61 +105,17 @@ export default function Attendance() {
     return () => {
       active = false
     }
-  }, [base, month, version])
+  }, [base, month, week, period, version, reportKey])
+  const [course, setCourse] = useState(''),
+    [session, setSession] = useState(''),
+    [search, setSearch] = useState('')
+  const matches = (s) =>
+    (!course || s.course === course) &&
+    (!session || s.session === session) &&
+    (s.name + ' ' + s.contact).toLowerCase().includes(search.toLowerCase())
   const students = (data?.students || []).filter((s) => !s.admittedAt || s.admittedAt <= date)
   const unmarked = students.filter((s) => !marks[s.id]).length
   const present = students.filter((s) => marks[s.id] === 'present').length
-  async function recognize() {
-    setBusy(true)
-    setError('')
-    setNotice('')
-    try {
-      let result
-      if (data?.ocrConfigured) {
-        setProgress('Reading names and red marks…')
-        result = await request(base + '/recognize', 'POST', {
-          files: await Promise.all(files.map(readFile)),
-        })
-      } else {
-        const { recognizeInBrowser } = await import('../utils/browserAttendance')
-        result = await recognizeInBrowser(files, setProgress)
-      }
-      setRecognized(
-        result.rows.map((row) => {
-          return { ...row, studentId: row.nameNeedsReview ? '' : matchStudent(row.name, students) }
-        }),
-      )
-      setNotice(
-        result.rows.length
-          ? 'Review the recognized names and marks below, then apply them to the register.'
-          : 'No names were found. Try a clearer file or enter attendance manually.',
-      )
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setBusy(false)
-      setProgress('')
-    }
-  }
-  function applyRecognized() {
-    const ids = recognized.filter((r) => r.studentId).map((r) => r.studentId)
-    if (new Set(ids).size !== ids.length)
-      return setError(
-        'Multiple recognized names are assigned to the same student. Correct the assignments first.',
-      )
-    setMarks((current) => {
-      const next = { ...current }
-      for (const row of recognized)
-        if (row.studentId) next[row.studentId] = row.status === 'review' ? '' : row.status
-      return next
-    })
-    setDirty(true)
-    setError('')
-    setNotice(
-      'Recognized marks applied. Review every student before confirming. Unmatched names were not added.',
-    )
-    setRecognized([])
-  }
   async function save() {
     setBusy(true)
     setError('')
@@ -204,7 +170,7 @@ export default function Attendance() {
     <div className="attendance-page">
       <PageHead
         title="Attendance"
-        description="Upload a register, review the marks, and confirm attendance for admitted students. Red cross = absent; other readable names = present."
+        description="Admitted students appear automatically. Choose a date and mark each student present or absent."
       />
       {error && (
         <p className="notice error" role="alert">
@@ -218,6 +184,53 @@ export default function Attendance() {
       )}
       <section className="panel attendance-controls">
         <div className="toolbar">
+          <label className="field">
+            Course / Standard
+            <select value={course} onChange={(e) => setCourse(e.target.value)}>
+              <option value="">All courses</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+            </select>
+          </label>
+          <label className="field">
+            Session
+            <select value={session} onChange={(e) => setSession(e.target.value)}>
+              <option value="">All sessions</option>
+              <option>Morning</option>
+              <option>Evening</option>
+            </select>
+          </label>
+          <label className="field">
+            Find student
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Name or contact"
+            />
+          </label>
+          <Link className="button primary" to={base.replace('/attendance', '/demos')}>
+            Confirm demo admission
+          </Link>
+          <button
+            className="primary"
+            disabled={busy || dirty}
+            onClick={() => {
+              setError('')
+              setNewStudent({
+                name: '',
+                contact: '',
+                totalFees: '',
+                discount: '0',
+                installments: '1',
+                paid: '0',
+                course,
+                session,
+              })
+            }}
+          >
+            Add student
+          </button>
           <label className="field">
             Attendance date
             <input
@@ -233,8 +246,6 @@ export default function Attendance() {
                   return
                 setLoading(true)
                 setData(null)
-                setFiles([])
-                setPreview(null)
                 setError('')
                 setNotice('')
                 setDate(e.target.value)
@@ -257,168 +268,12 @@ export default function Attendance() {
               : 'Unconfirmed register'}
           </span>
         </div>
-        <label className="field attendance-upload">
-          Upload images or PDFs (up to 5 files, 10 MB total)
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp,application/pdf"
-            multiple
-            disabled={busy || loading}
-            onChange={(e) => {
-              const selected = Array.from(e.target.files || [])
-              if (
-                selected.length > 5 ||
-                selected.reduce((sum, f) => sum + f.size, 0) > 10 * 1024 * 1024
-              ) {
-                setError('Choose up to five files totalling 10 MB or less.')
-                e.target.value = ''
-                setFiles([])
-                return
-              }
-              setFiles(selected)
-              setRecognized([])
-              setError('')
-              setPreview(
-                selected[0]
-                  ? { url: URL.createObjectURL(selected[0]), type: selected[0].type }
-                  : null,
-              )
-            }}
-          />
-        </label>
-        <div className="card-actions">
-          {files.map((file, i) => (
-            <button
-              key={i}
-              disabled={busy}
-              onClick={() => setPreview({ url: URL.createObjectURL(file), type: file.type })}
-            >
-              {file.name}
-            </button>
-          ))}
-          <button
-            className="primary"
-            disabled={busy || loading || !files.length}
-            onClick={recognize}
-          >
-            {busy ? 'Working…' : 'Extract names and attendance'}
-          </button>
-        </div>
-        {data && !data.ocrConfigured && (
-          <p className="form-note">
-            Ready to read in your browser — no API key required. First use downloads the English
-            text reader. Red crosses, strike-throughs and red marks mean Absent; unmarked names mean
-            Present. Review results before saving.
-          </p>
-        )}
-        {preview && (
-          <details className="attendance-preview" open>
-            <summary>View uploaded register</summary>
-            {preview.type === 'application/pdf' ? (
-              <iframe title="Uploaded attendance PDF" src={preview.url} />
-            ) : (
-              <img alt="Uploaded attendance register" src={preview.url} />
-            )}
-          </details>
-        )}
       </section>
-      {progress && (
-        <p className="notice" role="status" aria-live="polite">
-          {progress}
+      <section className="panel daily-register">
+        <p className="form-note">
+          Filters change the displayed list. Confirm attendance saves all students across all
+          courses and sessions.
         </p>
-      )}
-      {!!recognized.length && (
-        <section className="panel">
-          <h2>Review recognized rows</h2>
-          <p>
-            <strong>
-              {recognized.filter((r) => r.status === 'present').length} Present ·{' '}
-              {recognized.filter((r) => r.status === 'absent').length} Absent ·{' '}
-              {recognized.filter((r) => r.status === 'review').length} Need review
-            </strong>
-          </p>
-          <p>
-            Assign unmatched names to admitted students, or leave them ignored. Resolve uncertain
-            marks manually.
-          </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Recognized name</th>
-                  <th>Student</th>
-                  <th>Detection</th>
-                  <th>Attendance</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recognized.map((row, i) => (
-                  <tr key={i}>
-                    <td>
-                      {row.name}
-                      {row.nameNeedsReview && (
-                        <small className="error" style={{ display: 'block' }}>
-                          Name unclear — match the student manually
-                        </small>
-                      )}
-                      {row.source && <small style={{ display: 'block' }}>{row.source}</small>}
-                    </td>
-                    <td>
-                      <select
-                        aria-label={`Match ${row.name}`}
-                        value={row.studentId}
-                        onChange={(e) =>
-                          setRecognized((rows) =>
-                            rows.map((r, j) => (j === i ? { ...r, studentId: e.target.value } : r)),
-                          )
-                        }
-                      >
-                        <option value="">Unmatched / ignore</option>
-                        {students.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name} — {s.contact || s.id.slice(0, 8)}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      {row.redMark === undefined
-                        ? 'Document recognition'
-                        : row.redMark
-                          ? 'Red mark detected'
-                          : 'No red mark'}
-                      {row.confidence !== undefined && (
-                        <small style={{ display: 'block' }}>
-                          Text confidence: {row.confidence}%
-                        </small>
-                      )}
-                    </td>
-                    <td>
-                      <select
-                        aria-label={`Recognized status for ${row.name}`}
-                        value={row.status}
-                        onChange={(e) =>
-                          setRecognized((rows) =>
-                            rows.map((r, j) => (j === i ? { ...r, status: e.target.value } : r)),
-                          )
-                        }
-                      >
-                        <option value="review">Needs review</option>
-                        <option value="present">Present</option>
-                        <option value="absent">Absent (red mark)</option>
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <button className="primary" onClick={applyRecognized}>
-            Apply reviewed rows
-          </button>
-        </section>
-      )}
-      <section className="panel">
         <div className="toolbar">
           <h2>Daily register</h2>
           <span>
@@ -436,13 +291,14 @@ export default function Attendance() {
         </div>
         {loading ? (
           <p role="status">Loading attendance…</p>
-        ) : !students.length ? (
+        ) : !students.filter(matches).length ? (
           <p className="empty">
-            No admitted students eligible on this date. Confirm students in Admissions first.
+            No students match. Change filters or confirm an admission from Demo sessions. Use Edit
+            in Admissions to assign existing students a course and session.
           </p>
         ) : (
           <div className="table-wrap">
-            <table>
+            <table className="mobile-student-table">
               <thead>
                 <tr>
                   <th>Student</th>
@@ -451,7 +307,7 @@ export default function Attendance() {
                 </tr>
               </thead>
               <tbody>
-                {students.map((s) => (
+                {students.filter(matches).map((s) => (
                   <tr key={s.id}>
                     <td>
                       <button
@@ -460,24 +316,30 @@ export default function Attendance() {
                         onClick={() => openStudent(s)}
                       >
                         {s.name}
+                        <small style={{ display: 'block' }}>
+                          Course {s.course || 'Unassigned'} · {s.session || 'Unassigned'}
+                        </small>
                       </button>
                     </td>
                     <td>{s.contact || 'No contact saved'}</td>
                     <td>
-                      <select
-                        className={`attendance-mark ${marks[s.id] || ''}`}
-                        aria-label={`Attendance for ${s.name}`}
-                        disabled={busy}
-                        value={marks[s.id] || ''}
-                        onChange={(e) => {
-                          setMarks((current) => ({ ...current, [s.id]: e.target.value }))
-                          setDirty(true)
-                        }}
-                      >
-                        <option value="">Needs review</option>
-                        <option value="present">Present</option>
-                        <option value="absent">Absent</option>
-                      </select>
+                      <fieldset className="attendance-radios" disabled={busy}>
+                        <legend className="sr-only">Attendance for {s.name}</legend>
+                        {['present', 'absent'].map((status) => (
+                          <label key={status} className={marks[s.id] === status ? status : ''}>
+                            <input
+                              type="radio"
+                              name={'attendance-' + s.id}
+                              checked={marks[s.id] === status}
+                              onChange={() => {
+                                setMarks((current) => ({ ...current, [s.id]: status }))
+                                setDirty(true)
+                              }}
+                            />
+                            {status === 'present' ? 'Present' : 'Absent'}
+                          </label>
+                        ))}
+                      </fieldset>
                     </td>
                   </tr>
                 ))}
@@ -486,10 +348,16 @@ export default function Attendance() {
           </div>
         )}
         <div className="form-footer">
-          <span>{dirty ? 'Unconfirmed changes' : 'Only confirmed days count in reports.'}</span>
+          <span>
+            {unmarked
+              ? `${unmarked} students still need a mark across all filters.`
+              : dirty
+                ? 'Unconfirmed changes'
+                : 'Only confirmed days count in reports.'}
+          </span>
           <button
             className="primary"
-            disabled={busy || loading || !students.length || unmarked > 0 || recognized.length > 0}
+            disabled={busy || loading || !students.length || unmarked > 0}
             onClick={() => {
               setSendMessages(false)
               setConfirm(true)
@@ -501,27 +369,39 @@ export default function Attendance() {
       </section>
       <section className="panel attendance-report">
         <div className="toolbar">
-          <h2>Monthly sheet</h2>
+          <h2>Attendance reports</h2>
           <label className="field">
-            Month
+            Period
+            <select value={period} onChange={(e) => setPeriod(e.target.value)}>
+              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </label>
+          <label className="field">
+            {period === 'monthly' ? 'Month' : 'Date within week (Monday–Sunday)'}
             <input
-              type="month"
-              value={month}
+              type={period === 'monthly' ? 'month' : 'date'}
+              value={period === 'monthly' ? month : week}
               onChange={(e) => {
-                if (e.target.value) setMonth(e.target.value)
+                if (e.target.value) {
+                  if (period === 'monthly') setMonth(e.target.value)
+                  else setWeek(e.target.value)
+                }
               }}
             />
           </label>
           <button onClick={() => window.print()}>Print</button>
           <button
-            disabled={!reports.length}
+            disabled={loadedReportKey !== reportKey || !reports.filter(matches).length}
             onClick={() =>
               exportCsv(
                 [
-                  ['Student', 'Month', 'Total days', 'Present', 'Absent'],
-                  ...reports.map((r) => [r.name, month, r.total, r.present, r.absent]),
+                  ['Student', 'From', 'To', 'Total days', 'Present days', 'Absent days'],
+                  ...reports
+                    .filter(matches)
+                    .map((r) => [r.name, range.from, range.to, r.total, r.present, r.absent]),
                 ],
-                `attendance-${month}.csv`,
+                `attendance-${period}-${range.from}.csv`,
               )
             }
           >
@@ -532,36 +412,45 @@ export default function Attendance() {
           Totals include confirmed days only, from each student's admission date. Monthly summaries
           queue automatically after the month ends while the server is running.
         </p>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Total days</th>
-                <th>Present</th>
-                <th>Absent</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reports.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <button
-                      className="attendance-name"
-                      disabled={busy}
-                      onClick={() => openStudent(r)}
-                    >
-                      {r.name}
-                    </button>
-                  </td>
-                  <td>{r.total}</td>
-                  <td>{r.present}</td>
-                  <td>{r.absent}</td>
+        <p>
+          {range.from} to {range.to}
+        </p>
+        {loadedReportKey !== reportKey ? (
+          <p role="status">Loading report…</p>
+        ) : !reports.filter(matches).length ? (
+          <p>No students match this report.</p>
+        ) : (
+          <div className="table-wrap">
+            <table className="mobile-report-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Total days</th>
+                  <th>Present</th>
+                  <th>Absent</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {reports.filter(matches).map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <button
+                        className="attendance-name"
+                        disabled={busy}
+                        onClick={() => openStudent(r)}
+                      >
+                        {r.name}
+                      </button>
+                    </td>
+                    <td data-label="Total days">{r.total}</td>
+                    <td data-label="Present days">{r.present}</td>
+                    <td data-label="Absent days">{r.absent}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
       <section className="panel attendance-delivery">
         <h2>Message delivery</h2>
@@ -608,6 +497,52 @@ export default function Attendance() {
           </div>
         )}
       </section>
+      {newStudent && (
+        <Modal title="Add admitted student" onClose={() => !busy && setNewStudent(null)}>
+          <form onSubmit={addStudent}>
+            <div className="form-grid">
+              <label className="field">
+                Student name
+                <input
+                  required
+                  minLength={2}
+                  maxLength={150}
+                  value={newStudent.name}
+                  onChange={(e) => setNewStudent({ ...newStudent, name: e.target.value })}
+                />
+              </label>
+              <label className="field">
+                Phone number
+                <input
+                  required
+                  type="tel"
+                  maxLength={25}
+                  value={newStudent.contact}
+                  onChange={(e) => setNewStudent({ ...newStudent, contact: e.target.value })}
+                />
+              </label>
+              <p className="form-note">
+                This confirms admission from today and adds the student to Admissions and
+                Attendance.
+              </p>
+            </div>
+            <AdmissionFields value={newStudent} onChange={setNewStudent} />
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="form-footer">
+              <button type="button" disabled={busy} onClick={() => setNewStudent(null)}>
+                Cancel
+              </button>
+              <button className="primary" disabled={busy}>
+                {busy ? 'Saving…' : 'Add and confirm admission'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
       {confirm && (
         <Modal title="Confirm attendance?" onClose={() => !busy && setConfirm(false)}>
           <div className="modal-content">

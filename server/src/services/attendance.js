@@ -20,6 +20,8 @@ export function studentDetails(row) {
     name: value(/student.*name|name.*student|full.*name|^name$/i) || 'Unnamed student',
     contact: value(/whatsapp|mobile|phone|contact.*number/i) || value(/e.?mail/i),
     admittedAt: row.admittedAt,
+    course: row.course || value(/course|class|standard/i),
+    session: row.session || value(/session|batch|morning|evening/i),
   }
 }
 export function attendanceService(db, workspace) {
@@ -73,7 +75,6 @@ export function attendanceService(db, workspace) {
           db
             .prepare('SELECT revision FROM attendance_days WHERE yearId = ? AND date = ?')
             .get(yearId, date)?.revision || 0,
-        ocrConfigured: Boolean(process.env.OPENAI_API_KEY),
         messagingConfigured: Boolean(process.env.ATTENDANCE_MESSAGE_URL),
         messages: db
           .prepare(

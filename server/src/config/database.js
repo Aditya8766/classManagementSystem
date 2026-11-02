@@ -47,6 +47,16 @@ export function openDatabase(
     db.exec("ALTER TABLE enquiries ADD COLUMN admittedAt TEXT NOT NULL DEFAULT ''")
     db.exec("UPDATE enquiries SET admittedAt = substr(addedAt, 1, 10) WHERE stage = 'admission'")
   }
+  for (const [name, definition] of Object.entries({
+    course: "TEXT NOT NULL DEFAULT ''",
+    session: "TEXT NOT NULL DEFAULT ''",
+    totalFees: 'REAL NOT NULL DEFAULT 0',
+    discount: 'REAL NOT NULL DEFAULT 0',
+    installments: 'INTEGER NOT NULL DEFAULT 1',
+    paid: 'REAL NOT NULL DEFAULT 0',
+  })) {
+    if (!columns.includes(name)) db.exec(`ALTER TABLE enquiries ADD COLUMN ${name} ${definition}`)
+  }
   db.exec(`
     CREATE TABLE IF NOT EXISTS attendance_days (
       yearId TEXT NOT NULL REFERENCES academic_years(id) ON DELETE CASCADE,

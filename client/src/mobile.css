@@ -1,0 +1,229 @@
+.workspace-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: start;
+}
+.workspace-context {
+  grid-column: 1 / -1;
+}
+.workspace-tiles {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 20px;
+  gap: 6px;
+}
+.workspace-tile {
+  aspect-ratio: auto;
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 52px;
+  padding: 12px;
+  border-radius: 10px;
+}
+.workspace-tile small {
+  margin-left: auto;
+}
+.workspace-tile .tile-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.mobile-nav-toggle {
+  display: none;
+}
+.student-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+}
+.student-card {
+  max-height: 540px;
+  overflow: auto;
+  background: #fff;
+}
+.student-photo {
+  width: 100%;
+  max-width: 180px;
+  height: 160px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #f1f5f9;
+  display: block;
+}
+.photo-fallback {
+  font-size: 12px;
+  color: #66758d;
+}
+.flow-app input,
+.flow-app select,
+.flow-app textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+.flow-app select {
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #dce3ed;
+  border-radius: 6px;
+  background: white;
+  font: inherit;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.attendance-radios {
+  display: flex;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  flex-wrap: wrap;
+}
+.attendance-radios label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.attendance-radios input {
+  width: 18px;
+  height: 18px;
+  accent-color: #285fce;
+}
+.attendance-radios .present {
+  background: #ecfdf5;
+  border-color: #16a34a;
+  color: #166534;
+}
+.attendance-radios .absent {
+  background: #fff1f2;
+  border-color: #e11d48;
+  color: #9f1239;
+}
+@media (max-width: 760px) {
+  .workspace-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .mobile-nav-toggle {
+    display: block;
+    text-align: left;
+    min-height: 48px;
+  }
+  .workspace-tiles {
+    display: none;
+    position: static;
+  }
+  .workspace-tiles.nav-open {
+    display: flex;
+  }
+  .flow-main {
+    padding: 20px 12px;
+  }
+  .flow-app .page-head {
+    flex-wrap: wrap;
+  }
+  .flow-app .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow-app .toolbar > input {
+    width: 100%;
+  }
+  .flow-app button,
+  .flow-app .button {
+    min-height: 44px;
+  }
+  .flow-app .field input,
+  .flow-app .field select {
+    font-size: 16px;
+  }
+  .student-card {
+    max-height: none;
+  }
+  .workspace-context .card-actions {
+    width: 100%;
+  }
+  .attendance-page .attendance-controls .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .attendance-page .field {
+    min-width: 0;
+    width: 100%;
+  }
+  .attendance-page .mobile-student-table,
+  .attendance-page .mobile-student-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .mobile-student-table thead {
+    display: none;
+  }
+  .attendance-page .mobile-student-table tr {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    padding: 10px;
+  }
+  .attendance-page .mobile-student-table td {
+    display: block;
+    border: 0;
+    padding: 6px;
+    overflow-wrap: anywhere;
+  }
+  .attendance-page .form-footer {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+@media print {
+  .mobile-nav-toggle {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .attendance-page .mobile-report-table,
+  .attendance-page .mobile-report-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .mobile-report-table thead {
+    display: none;
+  }
+  .attendance-page .mobile-report-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    padding: 10px;
+  }
+  .attendance-page .mobile-report-table td {
+    border: 0;
+    text-align: center;
+    padding: 8px 4px;
+  }
+  .mobile-report-table td:first-child {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .mobile-report-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    color: #66758d;
+    margin-bottom: 6px;
+  }
+}

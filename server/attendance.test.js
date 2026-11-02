@@ -4,7 +4,6 @@ import { openDatabase } from './src/config/database.js'
 import { workspaceService } from './src/services/workspace.js'
 import { pipelineService } from './src/services/pipeline.js'
 import { attendanceService, today } from './src/services/attendance.js'
-import { recognizeAttendance } from './src/services/attendance-ocr.js'
 import { createApp } from './src/app.js'
 
 function fixture() {
@@ -159,50 +158,6 @@ test('welcome and monthly messages deduplicate, failures retry with stable idemp
     if (previous === undefined) delete process.env.ATTENDANCE_MESSAGE_URL
     else process.env.ATTENDANCE_MESSAGE_URL = previous
     db.close()
-  }
-})
-
-test('OCR sends image and PDF inputs and rejects invalid or incomplete recognition without saving', async () => {
-  const previous = process.env.OPENAI_API_KEY
-  process.env.OPENAI_API_KEY = 'test-key'
-  try {
-    const body = {
-      files: [
-        { name: 'register.png', data: 'data:image/png;base64,YWJj' },
-        { name: 'register.pdf', data: 'data:application/pdf;base64,YWJj' },
-      ],
-    }
-    const rows = [{ name: 'Student a', status: 'absent' }]
-    const result = await recognizeAttendance(body, async (url, options) => {
-      const payload = JSON.parse(options.body)
-      assert.equal(payload.store, false)
-      assert.equal(payload.input[0].content[1].type, 'input_image')
-      assert.equal(payload.input[0].content[2].type, 'input_file')
-      return {
-        ok: true,
-        json: async () => ({
-          status: 'completed',
-          output: [{ content: [{ type: 'output_text', text: JSON.stringify({ rows }) }] }],
-        }),
-      }
-    })
-    assert.deepEqual(result.rows, rows)
-    await assert.rejects(
-      recognizeAttendance({ files: [{ name: 'bad.svg', data: 'data:image/svg+xml;base64,YWJj' }] }),
-      /Use PDF/,
-    )
-    await assert.rejects(
-      recognizeAttendance(body, async () => ({
-        ok: true,
-        json: async () => ({ status: 'incomplete' }),
-      })),
-      /could not be read/,
-    )
-    delete process.env.OPENAI_API_KEY
-    await assert.rejects(recognizeAttendance(body), /not configured/)
-  } finally {
-    if (previous === undefined) delete process.env.OPENAI_API_KEY
-    else process.env.OPENAI_API_KEY = previous
   }
 })
 

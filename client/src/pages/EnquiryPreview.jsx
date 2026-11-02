@@ -4,6 +4,7 @@ import { PageHead } from '../components/UI'
 import { request } from '../utils/api'
 import './EnquiryPreview.css'
 import StudentPipeline from './StudentPipeline'
+import { AnswerValue } from '../components/StudentPhoto'
 
 export default function EnquiryPreview() {
   const { companyId, yearId } = useParams()
@@ -90,40 +91,30 @@ export default function EnquiryPreview() {
             No enquiries yet. Submit a test response in your Google Form, then refresh.
           </p>
         ) : (
-          <div className="table-wrap">
-            <table>
-              <caption className="form-note">
-                All submitted answers. Already added responses remain visible.
-              </caption>
-              <thead>
-                <tr>
-                  {data.headers.map((h, i) => (
-                    <th key={i} scope="col">
-                      {h || `Answer ${i + 1}`}
-                    </th>
-                  ))}
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.rows.map((row, i) => {
-                  const id = data.rowIds[i],
-                    added = data.addedIds.includes(id)
-                  return (
-                    <tr key={id} className={added ? 'enquiry-added' : undefined}>
-                      {row.map((value, j) => (
-                        <td key={j}>{value || '—'}</td>
-                      ))}
-                      <td>
-                        <button disabled={added || !!adding} onClick={() => add(id)}>
-                          {added ? 'Already added' : adding === id ? 'Adding...' : 'Add enquiry'}
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+          <div className="student-grid enquiry-import-grid">
+            {data.rows.map((row, i) => {
+              const id = data.rowIds[i],
+                added = data.addedIds.includes(id)
+              return (
+                <article className="student-card" key={id}>
+                  <dl>
+                    {data.headers.map((header, j) => (
+                      <div key={j}>
+                        <dt>{header || `Answer ${j + 1}`}</dt>
+                        <dd>
+                          <AnswerValue header={header} value={row[j]} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="card-actions">
+                    <button disabled={added || !!adding} onClick={() => add(id)}>
+                      {added ? 'Already added' : adding === id ? 'Adding...' : 'Add enquiry'}
+                    </button>
+                  </div>
+                </article>
+              )
+            })}
           </div>
         )}
       </section>

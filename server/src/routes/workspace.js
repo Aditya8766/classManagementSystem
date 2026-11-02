@@ -3,9 +3,7 @@ import { respond } from '../controllers/workspace.js'
 import { workspaceService } from '../services/workspace.js'
 import { fetchEnquiries, enquiryRecords, addEnquiry } from '../services/enquiries.js'
 import { pipelineService } from '../services/pipeline.js'
-import express from 'express'
 import { attendanceService } from '../services/attendance.js'
-import { recognizeAttendance } from '../services/attendance-ocr.js'
 
 export function workspaceRoutes(db) {
   const router = Router(),
@@ -20,20 +18,6 @@ export function workspaceRoutes(db) {
   router.post(
     attendancePath + '/confirm',
     respond((req) => attendance.confirm(req.params.companyId, req.params.yearId, req.body)),
-  )
-  router.post(
-    attendancePath + '/recognize',
-    express.json({ limit: '15mb' }),
-    async (req, res, next) => {
-      try {
-        service.year(req.params.companyId, req.params.yearId)
-        const data = await recognizeAttendance(req.body)
-        service.year(req.params.companyId, req.params.yearId)
-        res.json({ success: true, data })
-      } catch (error) {
-        next(error)
-      }
-    },
   )
   router.get(
     attendancePath + '/report',
@@ -52,6 +36,10 @@ export function workspaceRoutes(db) {
     respond((req) => attendance.sendReport(req.params.companyId, req.params.yearId, req.body)),
   )
   const recordsPath = '/companies/:companyId/years/:yearId/records'
+  router.post(
+    recordsPath,
+    respond((req) => pipeline.add(req.params.companyId, req.params.yearId, req.body), 201),
+  )
   router.get(
     recordsPath,
     respond((req) => pipeline.list(req.params.companyId, req.params.yearId, req.query.stage)),
@@ -65,7 +53,13 @@ export function workspaceRoutes(db) {
   router.post(
     recordsPath + '/:id/move',
     respond((req) =>
-      pipeline.move(req.params.companyId, req.params.yearId, req.params.id, req.body?.stage),
+      pipeline.move(
+        req.params.companyId,
+        req.params.yearId,
+        req.params.id,
+        req.body?.stage,
+        req.body,
+      ),
     ),
   )
   router.delete(

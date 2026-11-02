@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-r
 import { Modal, PageHead } from './components/UI'
 import './App.css'
 import './flow.css'
+import './mobile.css'
 
 import { request } from './utils/api'
 import EnquiryPreview from './pages/EnquiryPreview'
@@ -327,6 +328,7 @@ function Years({ company, data, commit }) {
   )
 }
 function CompanyRoute({ data, commit, dashboard = false, section = 'dashboard' }) {
+  const [navOpen, setNavOpen] = useState(false)
   const { companyId, yearId } = useParams()
   const company = data.companies.find((c) => c.id === companyId)
   if (!company) return <Navigate to="/companies" replace />
@@ -353,13 +355,26 @@ function CompanyRoute({ data, commit, dashboard = false, section = 'dashboard' }
           </Link>
         </div>
       </div>
-      <nav className="workspace-tiles" aria-label="Workspace sections">
+      <button
+        className="mobile-nav-toggle"
+        aria-expanded={navOpen}
+        aria-controls="workspace-navigation"
+        onClick={() => setNavOpen(!navOpen)}
+      >
+        ☰ {navOpen ? 'Close menu' : 'Menu'} · {modules.find(([path]) => path === section)?.[1]}
+      </button>
+      <nav
+        id="workspace-navigation"
+        className={'workspace-tiles ' + (navOpen ? 'nav-open' : '')}
+        aria-label="Workspace sections"
+      >
         {modules.map(([path, label, icon]) => (
           <Link
             key={path}
             to={base + '/' + path}
             className={'workspace-tile ' + (section === path ? 'active' : '')}
             aria-current={section === path ? 'page' : undefined}
+            onClick={() => setNavOpen(false)}
           >
             <span className="tile-icon" aria-hidden="true">
               {icon}
