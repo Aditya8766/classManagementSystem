@@ -59,6 +59,12 @@ Open **Settings** in the header, choose **Delete All Local Data**, type `DELETE`
 
 Additional endpoints: `GET /api/enquiries` (no-store preview) and `DELETE /api/local-data` with `{ "confirmation": "DELETE ALL LOCAL DATA" }`. This local application has no authentication; keep its API bound to the default loopback host.
 
+## Flowchart implementation status
+
+The monorepo now covers the flowchart through persisted company/year workspaces: Google Form enquiry preview/import, enquiry → demo → admission/promotional transitions, attendance with weekly/monthly reports, Test Results with absent-as-zero reporting, Fees Status with pending balances and scanner receipt-image uploads, Admission Cancellation with reason/refund audit records, and a live academic-year dashboard summary. Fee receipts use local generated receipt numbers such as `AY 26-27 / 0001`; no Razorpay integration is required.
+
+WhatsApp is intentionally the only pending integration. Attendance and summary messages are queued with stable idempotency keys and remain `pending` until an adapter is configured through `ATTENDANCE_MESSAGE_URL`. This keeps development/testing deterministic without sending real messages.
+
 Company names are unique without regard to case and after whitespace normalization. Gmail addresses are validated; case and dotted Gmail aliases cannot bypass uniqueness. Academic years are numeric start years (1900–9998), unique per company. Different companies can use the same year. All writes are validated on the backend and use parameterized SQL. Deleting a company intentionally cascades to its academic years in one atomic SQLite operation; the UI requires confirmation with an explicit warning. There are no passwords or tokens.
 
 API responses use `{ success: true, data }` or `{ success: false, error: { message } }`. Endpoints:

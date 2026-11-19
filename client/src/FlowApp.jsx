@@ -10,6 +10,9 @@ import EnquiryPreview from './pages/EnquiryPreview'
 import LocalSettings from './pages/LocalSettings'
 import StudentPipeline from './pages/StudentPipeline'
 import Attendance from './pages/Attendance'
+import Results from './pages/Results'
+import Fees from './pages/Fees'
+import Cancellations from './pages/Cancellations'
 import {
   LayoutDashboard,
   MessageSquare,
@@ -28,13 +31,25 @@ const modules = [
   ['demos', 'Demo Sessions', <CalendarDays />],
   ['admissions', 'Admissions', <GraduationCap />],
   ['attendance', 'Attendance', <ClipboardCheck />],
-  ['results', 'Test Results', <FileChartColumn />],
-  ['fees', 'Fees Status', <Wallet />],
-  ['cancellation', 'Admission Cancellation', <UserRoundMinus />],
+    ['results', 'Test Results', <FileChartColumn />],
+    ['fees', 'Fees Status', <Wallet />],
+    ['cancellation', 'Admission Cancellation', <UserRoundMinus />],
   ['promotional', 'Promotional List', <Megaphone />],
 ]
 function Empty({ children }) {
   return <div className="panel empty">{children}</div>
+}
+function DashboardSummary({ base, company, year }) {
+  const [summary, setSummary] = useState(null), [error, setError] = useState('')
+  useEffect(() => { request(base + '/dashboard-summary').then(setSummary).catch((e) => setError(e.message)) }, [base])
+  return <>
+    <PageHead title="Dashboard" description="Live academic-year overview across enquiry, demos, admissions, attendance, tests and fees." />
+    {error && <p className="notice error">{error}</p>}
+    <div className="stats">
+      {[['Enquiries', summary?.enquiries ?? '—'], ['Demo sessions', summary?.demos ?? '—'], ['Admitted students', summary?.students ?? '—'], ['Tests', summary?.exams ?? '—'], ['Fees pending', summary ? `₹${summary.fees.pending}` : '—']].map(([label, value]) => <section className="stat" key={label}><small>{label}</small><h2>{value}</h2><p>{label === 'Fees pending' ? 'Total outstanding balance' : 'Current academic year'}</p></section>)}
+    </div>
+    <div className="panel context-card"><small>SELECTED COMPANY</small><h2>{company.name}</h2><p>{company.gmail}</p><small>ACADEMIC YEAR</small><h2>{year.start}-{year.start + 1}</h2><p className="notice">All flowchart modules are connected. WhatsApp remains queued/pending until a provider is configured.</p></div>
+  </>
 }
 function Editor({ company, companies, save, close }) {
   const [name, setName] = useState(company?.name || ''),
@@ -380,7 +395,6 @@ function CompanyRoute({ data, commit, dashboard = false, section = 'dashboard' }
               {icon}
             </span>
             <span>{label}</span>
-            {['results', 'fees', 'cancellation'].includes(path) && <small>Coming soon</small>}
           </Link>
         ))}
       </nav>
@@ -389,25 +403,16 @@ function CompanyRoute({ data, commit, dashboard = false, section = 'dashboard' }
           <EnquiryPreview key={base} />
         ) : section === 'attendance' ? (
           <Attendance key={base} />
+        ) : section === 'results' ? (
+          <Results key={base} />
+        ) : section === 'fees' ? (
+          <Fees key={base} />
+        ) : section === 'cancellation' ? (
+          <Cancellations key={base} />
         ) : stage ? (
           <StudentPipeline key={base + stage} stage={stage} />
         ) : section === 'dashboard' ? (
-          <>
-            <PageHead
-              title="Dashboard"
-              description="Select a section above to manage your academic year."
-            />
-            <div className="panel context-card">
-              <small>SELECTED COMPANY</small>
-              <h2>{company.name}</h2>
-              <p>{company.gmail}</p>
-              <small>ACADEMIC YEAR</small>
-              <h2>
-                {year.start}-{year.start + 1}
-              </h2>
-              <p className="notice">Enquiry - Demo session - Admission or Promotional list</p>
-            </div>
-          </>
+          <DashboardSummary base={base} company={company} year={year} />
         ) : (
           <>
             <PageHead

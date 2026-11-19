@@ -45,6 +45,14 @@ export async function fetchEnquiries({
   })
   if (!response.ok) throw new Error('Source request failed.')
   const data = await response.json()
+  if (data?.success === false) throw new Error(data.message || 'Google Apps Script rejected the request.')
+  if (!Array.isArray(data.headers) && Array.isArray(data.data)) {
+    const headers = [...new Set(data.data.flatMap((item) => Object.keys(item || {})))]
+    return {
+      headers,
+      rows: data.data.map((item) => headers.map((header) => String(item?.[header] ?? ''))),
+    }
+  }
   if (
     !Array.isArray(data.headers) ||
     !data.headers.length ||

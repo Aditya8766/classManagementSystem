@@ -4,12 +4,25 @@ import { workspaceService } from '../services/workspace.js'
 import { fetchEnquiries, enquiryRecords, addEnquiry } from '../services/enquiries.js'
 import { pipelineService } from '../services/pipeline.js'
 import { attendanceService } from '../services/attendance.js'
+import { academicService } from '../services/academic.js'
 
 export function workspaceRoutes(db) {
   const router = Router(),
     service = workspaceService(db)
   const pipeline = pipelineService(db, service)
   const attendance = attendanceService(db, service)
+  const academic = academicService(db, service)
+  let enquiryCache = { data: null, expiresAt: 0 }
+  const academicPath = '/companies/:companyId/years/:yearId'
+  router.get(academicPath + '/dashboard-summary', respond((req) => academic.dashboard(req.params.companyId, req.params.yearId)))
+  router.get(academicPath + '/exams', respond((req) => academic.exams(req.params.companyId, req.params.yearId)))
+  router.post(academicPath + '/exams', respond((req) => academic.saveExam(req.params.companyId, req.params.yearId, req.body), 201))
+  router.put(academicPath + '/exams/:examId', respond((req) => academic.saveExam(req.params.companyId, req.params.yearId, req.body, req.params.examId)))
+  router.post(academicPath + '/exams/:examId/results', respond((req) => academic.saveResults(req.params.companyId, req.params.yearId, req.params.examId, req.body)))
+  router.get(academicPath + '/fees', respond((req) => academic.fees(req.params.companyId, req.params.yearId)))
+  router.post(academicPath + '/fees/:studentId/payments', respond((req) => academic.addPayment(req.params.companyId, req.params.yearId, req.params.studentId, req.body), 201))
+  router.get(academicPath + '/cancellations', respond((req) => academic.cancellations(req.params.companyId, req.params.yearId)))
+  router.post(academicPath + '/cancellations/:studentId', respond((req) => academic.cancel(req.params.companyId, req.params.yearId, req.params.studentId, req.body), 201))
   const attendancePath = '/companies/:companyId/years/:yearId/attendance'
   router.get(
     attendancePath,
@@ -69,12 +82,30 @@ export function workspaceRoutes(db) {
   router.get('/enquiries', async (req, res) => {
     res.set('Cache-Control', 'no-store')
     try {
-      const data = await fetchEnquiries()
+      const now = Date.now()
+      const data = !req.query.refresh && enquiryCache.data && enquiryCache.expiresAt > now
+        ? enquiryCache.data
+        : await fetchEnquiries()
+      enquiryCache = { data, expiresAt: now + 30000 }
+      const allRecords = enquiryRecords(data)
+      const search = String(req.query.search || '').trim().toLowerCase()
+      const pageSize = Math.min(100, Math.max(5, Number.parseInt(req.query.pageSize || '20', 10) || 20))
+      const page = Math.max(1, Number.parseInt(req.query.page || '1', 10) || 1)
+      const sortIndex = Math.max(0, data.headers.findIndex((header) => header === req.query.sort))
+      const direction = req.query.dir === 'desc' ? -1 : 1
+      const filtered = data.rows.map((row, index) => ({ row, index })).filter(({ row }) => !search || row.join(' ').toLowerCase().includes(search))
+      filtered.sort((a, b) => String(a.row[sortIndex] || '').localeCompare(String(b.row[sortIndex] || ''), undefined, { numeric: true }) * direction)
+      const start = (page - 1) * pageSize
+      const pageRows = filtered.slice(start, start + pageSize)
       res.json({
         success: true,
         data: {
-          ...data,
-          rowIds: enquiryRecords(data).map((r) => r.id),
+          headers: data.headers,
+          rows: pageRows.map(({ row }) => row),
+          rowIds: pageRows.map(({ index }) => allRecords[index].id),
+          total: filtered.length,
+          page,
+          pageSize,
           addedIds: db
             .prepare('SELECT id FROM enquiries')
             .all()

@@ -82,6 +82,42 @@ export function openDatabase(
       error TEXT NOT NULL DEFAULT '',
       UNIQUE(yearId, studentId, kind, period)
     );
+    CREATE TABLE IF NOT EXISTS exams (
+      id TEXT PRIMARY KEY,
+      yearId TEXT NOT NULL REFERENCES academic_years(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      examDate TEXT NOT NULL,
+      maxMarks REAL NOT NULL DEFAULT 100,
+      createdAt TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS exam_results (
+      examId TEXT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+      studentId TEXT NOT NULL REFERENCES enquiries(id) ON DELETE CASCADE,
+      marks REAL,
+      absent INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY(examId, studentId)
+    );
+    CREATE TABLE IF NOT EXISTS fee_payments (
+      id TEXT PRIMARY KEY,
+      yearId TEXT NOT NULL REFERENCES academic_years(id) ON DELETE CASCADE,
+      studentId TEXT NOT NULL REFERENCES enquiries(id) ON DELETE CASCADE,
+      amount REAL NOT NULL,
+      paidAt TEXT NOT NULL,
+      mode TEXT NOT NULL DEFAULT 'Scanner',
+      reference TEXT NOT NULL DEFAULT '',
+      receiptImage TEXT NOT NULL DEFAULT '',
+      receiptNo TEXT NOT NULL UNIQUE
+    );
+    CREATE TABLE IF NOT EXISTS admission_cancellations (
+      id TEXT PRIMARY KEY,
+      yearId TEXT NOT NULL REFERENCES academic_years(id) ON DELETE CASCADE,
+      studentId TEXT NOT NULL REFERENCES enquiries(id) ON DELETE CASCADE,
+      cancelledAt TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      refundAmount REAL NOT NULL DEFAULT 0,
+      refundReference TEXT NOT NULL DEFAULT '',
+      refundReceiptImage TEXT NOT NULL DEFAULT ''
+    );
   `)
   if (
     !db
