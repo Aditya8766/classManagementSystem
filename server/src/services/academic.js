@@ -75,10 +75,13 @@ export function academicService(db, workspace) {
       const amount = money(body?.amount)
       if (!amount || amount > row.totalFees - row.discount - row.paid) fail(400, 'Payment exceeds the pending balance.')
       if (body?.paidAt && !validDate(body.paidAt)) fail(400, 'Choose a valid payment date.')
+      const mode = body?.mode === 'Scanner' ? 'Cash' : body?.mode === 'Bank transfer' ? 'NEFT' : body?.mode
+      if (!['Cash', 'Cheque', 'UPI', 'NEFT'].includes(mode)) fail(400, 'Choose Cash, Cheque, UPI or NEFT.')
+      if (['Cheque', 'UPI', 'NEFT'].includes(mode) && !String(body.reference || '').trim()) fail(400, `Enter the ${mode === 'UPI' ? 'UPI code' : mode === 'NEFT' ? 'NEFT reference' : 'cheque number'}.`)
       const receiptNo = `${String((awaitableYear(db, yearId))).slice(-2)}-${String(new Date().getFullYear() + 1).slice(-2)} / ${String(db.prepare('SELECT count(*) AS count FROM fee_payments WHERE yearId = ?').get(yearId).count + 1).padStart(4, '0')}`
       const id = randomUUID()
       db.transaction(() => {
-        db.prepare('INSERT INTO fee_payments (id, yearId, studentId, amount, paidAt, mode, reference, receiptImage, receiptNo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, yearId, studentId, amount, body.paidAt || date(), body.mode || 'Scanner', String(body.reference || '').trim(), typeof body.receiptImage === 'string' ? body.receiptImage.slice(0, 200000) : '', receiptNo)
+        db.prepare('INSERT INTO fee_payments (id, yearId, studentId, amount, paidAt, mode, reference, receiptImage, receiptNo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, yearId, studentId, amount, body.paidAt || date(), mode, String(body.reference || '').trim(), typeof body.receiptImage === 'string' ? body.receiptImage.slice(0, 200000) : '', receiptNo)
         db.prepare('UPDATE enquiries SET paid = paid + ? WHERE id = ?').run(amount, studentId)
       })()
       return { id, receiptNo, amount, studentId }

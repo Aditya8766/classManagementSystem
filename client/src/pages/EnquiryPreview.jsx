@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { PageHead } from '../components/UI'
+import { Modal, PageHead } from '../components/UI'
 import { request } from '../utils/api'
 import './EnquiryPreview.css'
 import StudentPipeline from './StudentPipeline'
@@ -27,7 +27,7 @@ function shortHeader(header) {
 function orderedColumns(headers) {
   const indexes = headers.map((header, index) => ({ header, index }))
   return indexes.sort((a, b) => {
-    const rank = (header) => (isPhoto(header) ? 0 : isName(header) ? 1 : 2)
+    const rank = (header) => (/timestamp|local stamp|submitted/i.test(header) ? 0 : isPhoto(header) ? 1 : isName(header) ? 2 : 3)
     return rank(a.header) - rank(b.header) || a.index - b.index
   })
 }
@@ -36,6 +36,7 @@ export default function EnquiryPreview() {
   const { companyId, yearId } = useParams()
   const [adding, setAdding] = useState(null),
     [actionError, setActionError] = useState('')
+  const [editing, setEditing] = useState(null)
   const [data, setData] = useState(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(''),
@@ -80,6 +81,15 @@ export default function EnquiryPreview() {
     } finally {
       setAdding(null)
     }
+  }
+  async function saveEdit() {
+    if (!editing) return
+    const added = data.addedIds.includes(editing.id)
+    try {
+      if (added) await request(`/companies/${companyId}/years/${yearId}/records/${editing.id}`, 'PUT', { row: editing.row, demoAt: '', notes: '' })
+      setData((current) => current && { ...current, rows: current.rows.map((row, index) => data.rowIds[index] === editing.id ? editing.row : row) })
+      setEditing(null)
+    } catch (e) { setActionError(e.message) }
   }
   return (
     <>
@@ -170,10 +180,11 @@ export default function EnquiryPreview() {
                           <AnswerValue header={header} value={row[index]} />
                         </td>
                       ))}
-                      <td>
+                      <td><div className="actions"><button onClick={() => setEditing({ id, row: [...row] })}>Edit</button>
                         <button disabled={added || !!adding} onClick={() => add(id)}>
                           {added ? 'Already added' : adding === id ? 'Adding...' : 'Add enquiry'}
                         </button>
+                        </div>
                       </td>
                     </tr>
                   )
@@ -204,6 +215,7 @@ export default function EnquiryPreview() {
           </div>
         )}
       </section>
+      {editing && <Modal title="Edit Google Form response" onClose={() => setEditing(null)}><form onSubmit={(e) => { e.preventDefault(); saveEdit() }}><div className="form-grid">{data.headers.map((header, index) => <label className="field" key={header + index}>{header || `Answer ${index + 1}`}<input value={editing.row[index] || ''} onChange={(e) => setEditing((current) => ({ ...current, row: current.row.map((item, i) => i === index ? e.target.value : item) }))} /></label>)}</div><p className="form-note">{data.addedIds.includes(editing.id) ? 'This updates the imported record in the current academic year.' : 'The edited values will be used when you add this response.'}</p><div className="form-footer"><button type="button" onClick={() => setEditing(null)}>Cancel</button><button className="primary">Save response</button></div></form></Modal>}
     </>
   )
 }

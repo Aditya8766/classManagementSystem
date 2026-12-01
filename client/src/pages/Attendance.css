@@ -2,6 +2,7 @@
   display: grid;
   gap: 20px;
 }
+.attendance-delivery { display: none !important; }
 .attendance-page .panel {
   padding: 24px;
 }
@@ -83,6 +84,107 @@
   width: 100%;
   text-align: left;
 }
+.attendance-page .attendance-controls,
+.attendance-page .daily-register,
+.attendance-page .attendance-report,
+.attendance-page .attendance-whatsapp {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px #19324d0a;
+  background: #fff;
+}
+.attendance-page .attendance-controls .toolbar {
+  background: #f8fbfb;
+  border-bottom: 1px solid var(--line);
+}
+.attendance-page .field {
+  color: var(--muted);
+  font-weight: 600;
+}
+.attendance-page .field input,
+.attendance-page .field select,
+.attendance-page .field textarea {
+  border-color: #cfdbe5;
+  border-radius: 8px;
+}
+.attendance-page table th {
+  background: #f3f7f8;
+  color: var(--ink);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .35px;
+}
+.attendance-page table td {
+  color: #40556b;
+  vertical-align: middle;
+}
+.attendance-page table tbody tr:hover { background: #f8fbfb; }
+.attendance-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.attendance-select input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal);
+}
+.attendance-select .attendance-name {
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-weight: 700;
+}
+.attendance-whatsapp { padding: 24px; }
+.whatsapp-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.whatsapp-heading h2 { color: var(--ink); margin-bottom: 5px; }
+.whatsapp-heading p { max-width: 650px; }
+.whatsapp-count {
+  background: #edf5f4;
+  color: var(--teal);
+  border: 1px solid #cfe3e1;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.whatsapp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr);
+  gap: 26px;
+  padding-top: 22px;
+}
+.whatsapp-controls { display: grid; gap: 15px; align-content: start; }
+.whatsapp-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.whatsapp-controls textarea { min-height: 150px; resize: vertical; }
+.whatsapp-queue {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #cfe3e1;
+  border-radius: 12px;
+  background: #f8fbfb;
+}
+.whatsapp-queue > strong { color: var(--ink); }
+.whatsapp-queue p { margin-top: 14px; }
+.whatsapp-queue ol { margin: 14px 0 18px; padding-left: 24px; max-height: 270px; overflow: auto; }
+.whatsapp-queue li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 10px 4px; border-bottom: 1px solid #dfebeb; }
+.whatsapp-queue li > span:first-child { min-width: 0; }
+.whatsapp-queue li b { color: var(--ink); }
+.whatsapp-queue small { overflow-wrap: anywhere; }
+.queue-ready, .queue-missing { flex: 0 0 auto; font-size: 11px; font-weight: 700; }
+.queue-ready { color: var(--teal); }
+.queue-missing { color: #a34d4d; }
+.whatsapp-send { width: 100%; min-height: 46px; background: var(--teal); border-color: var(--teal); }
+.whatsapp-send:hover { background: #246562; }
 @media (max-width: 640px) {
   .attendance-page .panel {
     padding: 16px;
@@ -91,6 +193,9 @@
   .attendance-page td {
     padding: 10px 8px;
   }
+  .whatsapp-layout { grid-template-columns: 1fr; }
+  .whatsapp-heading { flex-direction: column; }
+  .attendance-whatsapp { padding: 18px !important; }
 }
 @media print {
   .flow-header,

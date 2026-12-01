@@ -261,6 +261,18 @@
   padding: 20px;
   min-width: 0;
 }
+.pipeline-table td small { display: block; max-width: 320px; margin-top: 5px; color: #7b8799; white-space: normal; }
+.pipeline-table th:last-child { width: 32%; }
+.course-picker, .payment-box { grid-column: 1 / -1; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
+.course-picker legend { padding: 0 6px; font-size: 11px; color: #66758d; }
+.checkbox-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.check-option { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; }
+.check-option input { width: 17px; height: 17px; accent-color: #3268ce; }
+.discount-toggle { padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; }
+.installment-plan { grid-column: 1 / -1; display: grid; gap: 10px; }
+.installment-plan .installment { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 10px; }
+.payment-box .form-grid { padding: 14px 0 0; }
+.compact-fields { padding: 0; }
 .student-card dl {
   display: grid;
   gap: 12px;
@@ -322,3 +334,47 @@
     flex-wrap: wrap;
   }
 }
+
+/* Professional workspace treatment */
+.flow-main { background: var(--canvas); }
+.workspace-context { padding: 2px; }
+.workspace-context span { color: var(--muted); }
+.workspace-tiles { padding: 2px; }
+.workspace-tile { background: #fff; border-color: var(--line); color: var(--ink); transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.workspace-tile:hover { background: #edf3f5; border-color: #bcd2d4; transform: translateY(-2px); box-shadow: 0 8px 20px #19324d12; }
+.workspace-tile.active { background: var(--blue); border-color: var(--blue); box-shadow: 0 8px 20px #2d5b8835; }
+.workspace-content > .page-head { align-items: flex-end; margin-bottom: 22px; }
+.workspace-content > .page-head h1 { color: var(--ink); font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -1px; }
+.workspace-content > .page-head p { color: var(--muted); max-width: 680px; }
+.workspace-content > .panel, .workspace-content > section.panel { border-color: var(--line); border-radius: 14px; box-shadow: 0 10px 28px #19324d0a; }
+.workspace-content .toolbar { background: #fff; border-bottom: 1px solid var(--line); padding: 18px 22px; }
+.workspace-content .toolbar > input, .workspace-content .toolbar .search { background: #f8fafc; border-color: var(--line); }
+.workspace-content table { font-size: 13px; }
+.workspace-content table th { color: var(--ink); background: #f3f7f8; font-size: 11px; font-weight: 700; letter-spacing: .35px; text-transform: uppercase; padding: 15px 18px; }
+.workspace-content table td { color: #3f5268; padding: 17px 18px; border-bottom-color: #e8eef2; }
+.workspace-content table tbody tr { transition: background .15s ease; }
+.workspace-content table tbody tr:hover { background: #f8fbfb; }
+.workspace-content table tbody tr:last-child td { border-bottom: 0; }
+.workspace-content .actions { gap: 7px; }
+.workspace-content .actions button { background: #fff; border-color: #cfdbe5; color: var(--blue); font-size: 11px; font-weight: 600; padding: 8px 10px; }
+.workspace-content .actions button:hover { background: #edf3f5; border-color: #a9c5c8; }
+.workspace-content .actions .danger-text { color: #a34d4d; }
+.workspace-content .pagination, .workspace-content .table-pagination { background: #fbfcfd; color: var(--muted); border-top-color: var(--line); }
+.workspace-content .pipeline-table { min-width: 980px; }
+.workspace-content .pipeline-table th:last-child { width: 27%; }
+.workspace-content .pipeline-table td small { color: var(--muted); line-height: 1.5; }
+.workspace-content .pipeline-table th:first-child { width: 29%; }
+.workspace-content .pipeline-table td:first-child small { display: none; }
+.workspace-content .pipeline-table td:first-child strong { display: block; font-size: 15px; color: var(--ink); }
+.workspace-content .pipeline-table td:last-child { min-width: 210px; }
+.workspace-content .notice { background: #edf5f4; border-color: #cfe3e1; color: #356b6a; }
+.workspace-content .notice.error, .workspace-content .error { background: #fff4ef; border-color: #f1d5c5; color: #9b5949; }
+.workspace-content .empty { color: var(--muted); background: #fbfcfd; }
+.workspace-content dialog { border-color: var(--line); border-radius: 16px; box-shadow: 0 24px 80px #19324d35; }
+.workspace-content .modal-head { background: var(--ink); color: #fff; border-bottom: 0; }
+.workspace-content .modal-head .icon-button { color: #fff; }
+.workspace-content .field > span, .workspace-content .field { color: var(--muted); font-weight: 600; }
+.workspace-content .field input, .workspace-content .field select, .workspace-content .field textarea { border-color: #cfdbe5; border-radius: 8px; min-height: 42px; }
+.workspace-content .course-picker, .workspace-content .payment-box { background: #f8fbfb; border-color: #cfe3e1; }
+.workspace-content .check-option { background: #fff; border: 1px solid #d7e3e6; border-radius: 8px; padding: 10px 12px; color: var(--ink); }
+.workspace-content .discount-toggle { align-self: end; }

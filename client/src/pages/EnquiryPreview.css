@@ -20,6 +20,7 @@
 .enquiry-table {
   min-width: 1900px;
   table-layout: auto;
+  background: #ffffff;
 }
 .enquiry-table th,
 .enquiry-table td {
@@ -43,7 +44,11 @@
   max-width: 280px;
   line-height: 1.45;
   padding: 16px;
+  color: #40556b;
 }
+.enquiry-table tbody tr:hover td { background: #f8fbfb; }
+.enquiry-table .actions button { border-color: #cfdbe5; color: #2d5b88; font-weight: 600; }
+.enquiry-table .actions button:hover { background: #edf3f5; border-color: #a9c5c8; }
 .enquiry-table .table-sort {
   display: block;
   width: 100%;

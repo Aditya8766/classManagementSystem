@@ -15,10 +15,14 @@ export function studentDetails(row) {
   const answers = JSON.parse(row.answers)
   const value = (pattern) =>
     answers.row[answers.headers.findIndex((header) => pattern.test(header))] || ''
+  const parentName = value(/parent.*name|guardian.*name|father.*name|mother.*name/i)
+  const parentContact = value(/parent.*(whatsapp|phone|mobile)|guardian.*(whatsapp|phone|mobile)|father.*(phone|mobile)|mother.*(phone|mobile)/i)
   return {
     id: row.id,
     name: value(/student.*name|name.*student|full.*name|^name$/i) || 'Unnamed student',
-    contact: value(/whatsapp|mobile|phone|contact.*number/i) || value(/e.?mail/i),
+    contact: value(/student.*(whatsapp|mobile|phone)|^whatsapp|^mobile|^phone|contact.*number/i) || value(/whatsapp|mobile|phone/i) || value(/e.?mail/i),
+    parentName,
+    parentContact,
     admittedAt: row.admittedAt,
     course: row.course || value(/course|class|standard/i),
     session: row.session || value(/session|batch|morning|evening/i),

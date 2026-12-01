@@ -23,8 +23,15 @@ export function admissionDetails(body) {
     fail(400, 'Installments must be between 1 and 120.')
   if (result.discount > result.totalFees || result.paid > result.totalFees - result.discount)
     fail(400, 'Discount or paid amount exceeds the fees due.')
-  if (!['11', '12'].includes(body.course) || !['Morning', 'Evening'].includes(body.session))
-    fail(400, 'Select course 11 or 12 and Morning or Evening session.')
+  if (typeof body.course !== 'string' || !body.course.trim() || body.course.length > 150 || typeof body.session !== 'string' || !body.session.trim() || body.session.length > 100)
+    fail(400, 'Select a course and enter a batch.')
+  if (body.paymentMethod) {
+    if (!['Cash', 'Cheque', 'UPI', 'NEFT'].includes(body.paymentMethod) || typeof body.paymentDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.paymentDate))
+      fail(400, 'Choose a valid payment method and date.')
+    if (body.paymentMethod === 'Cheque' && !body.chequeNumber?.trim() && !body.reference?.trim()) fail(400, 'Enter the cheque number.')
+    if (body.paymentMethod === 'UPI' && !body.upiCode?.trim()) fail(400, 'Enter the UPI transaction code.')
+    if (body.paymentMethod === 'NEFT' && !body.neftReference?.trim()) fail(400, 'Enter the NEFT reference.')
+  }
   return { ...result, course: body.course, session: body.session }
 }
 

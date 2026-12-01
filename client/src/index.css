@@ -6,12 +6,21 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-size: 14px;
+  --ink: #19324d;
+  --blue: #2d5b88;
+  --teal: #2f7d7a;
+  --gold: #d3a23c;
+  --canvas: #f4f7fa;
+  --line: #dfe7ee;
+  --muted: #6f7f91;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
 }
 button,
 input,
@@ -30,7 +39,7 @@ button,
   cursor: pointer;
   border: 1px solid #dce2eb;
   background: white;
-  color: #40516b;
+  color: var(--ink);
   border-radius: 7px;
   padding: 9px 13px;
   display: inline-flex;
@@ -42,14 +51,14 @@ button,
 }
 button:hover,
 .button:hover {
-  background: #f1f5fc;
+  background: #edf3f5;
 }
 button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 a {
-  color: #3568c9;
+  color: var(--blue);
   text-decoration: none;
 }
 a:hover {
@@ -68,7 +77,7 @@ select {
   border: 1px solid #dce2eb;
   border-radius: 6px;
   background: white;
-  color: #263249;
+  color: var(--ink);
   min-width: 0;
 }
 input[type='checkbox'] {
@@ -112,12 +121,12 @@ svg {
   flex-shrink: 0;
 }
 .primary {
-  background: #3268ce;
+  background: var(--blue);
   color: white;
-  border-color: #3268ce;
+  border-color: var(--blue);
 }
 .primary:hover {
-  background: #2658b6;
+  background: var(--ink);
 }
 .icon-button {
   border: 0;

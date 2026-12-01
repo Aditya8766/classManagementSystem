@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import AdmissionFields from '../components/AdmissionFields'
 import './Attendance.css'
 import { attendancePeriod } from '../utils/attendancePeriod'
+import { COURSE_OPTIONS } from '../data/courses'
 
 const localToday = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
@@ -107,13 +108,47 @@ export default function Attendance() {
     }
   }, [base, month, week, period, version, reportKey])
   const [course, setCourse] = useState(''),
+    [classLevel, setClassLevel] = useState(''),
     [session, setSession] = useState(''),
     [search, setSearch] = useState('')
+  const [selectedWhatsApp, setSelectedWhatsApp] = useState([]),
+    [messageTemplate, setMessageTemplate] = useState('absent'),
+    [messageText, setMessageText] = useState('')
   const matches = (s) =>
+    (!classLevel || String(s.course || '').includes(classLevel)) &&
     (!course || s.course === course) &&
     (!session || s.session === session) &&
     (s.name + ' ' + s.contact).toLowerCase().includes(search.toLowerCase())
   const students = (data?.students || []).filter((s) => !s.admittedAt || s.admittedAt <= date)
+  const visibleStudents = students.filter(matches)
+  const selectedStudents = visibleStudents.filter((s) => selectedWhatsApp.includes(s.id))
+  const messageTarget = selectedStudents[0]
+  const normalizeWhatsApp = (value) => {
+    const digits = String(value || '').replace(/\D/g, '')
+    if (digits.length === 10) return '91' + digits
+    if (digits.length === 11 && digits.startsWith('0')) return '91' + digits.slice(1)
+    return digits.length >= 11 ? digits : ''
+  }
+  const buildWhatsAppMessage = (student, template = messageTemplate) => {
+    if (!student) return ''
+    const parent = student.parentName || 'Parent/Guardian'
+    if (template === 'absent') return `Dear ${parent}, ${student.name} was absent from class on ${date}. Please let us know if there is anything we should be aware of. Regards, Coaching Class.`
+    if (template === 'present') return `Dear ${parent}, ${student.name} was marked present in class on ${date}. Regards, Coaching Class.`
+    return `Dear ${parent}, attendance update for ${student.name}: ${student.present ?? 0} present and ${student.absent ?? 0} absent days. Regards, Coaching Class.`
+  }
+  function toggleWhatsApp(studentId) {
+    setSelectedWhatsApp((current) => current.includes(studentId) ? current.filter((id) => id !== studentId) : [...current, studentId])
+  }
+  function sendNextWhatsApp() {
+    const student = selectedStudents[0]
+    const phone = normalizeWhatsApp(student?.parentContact)
+    if (!student) return setError('Select at least one parent to message.')
+    if (!phone) return setError(`No valid parent WhatsApp number saved for ${student.name}.`)
+    const text = messageText.trim() || buildWhatsAppMessage(student)
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
+    setSelectedWhatsApp((current) => current.filter((id) => id !== student.id))
+    setNotice(`WhatsApp opened for ${student.name}. Review and press Send in WhatsApp, then continue with the next parent.`)
+  }
   const unmarked = students.filter((s) => !marks[s.id]).length
   const present = students.filter((s) => marks[s.id] === 'present').length
   async function save() {
@@ -154,17 +189,12 @@ export default function Attendance() {
     }
   }
   async function sendReport() {
-    setBusy(true)
-    setError('')
-    try {
-      await request(base + '/messages', 'POST', { studentId: history.id })
-      setNotice('Student attendance summary queued. Refresh to check delivery status below.')
-      setStudent(null)
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setBusy(false)
-    }
+    if (!history) return
+    setSelectedWhatsApp([history.id])
+    setMessageTemplate('summary')
+    setMessageText('')
+    setStudent(null)
+    setNotice(`${history.name} was added to the WhatsApp sending queue below.`)
   }
   return (
     <div className="attendance-page">
@@ -185,19 +215,25 @@ export default function Attendance() {
       <section className="panel attendance-controls">
         <div className="toolbar">
           <label className="field">
+            Class
+            <select value={classLevel} onChange={(e) => setClassLevel(e.target.value)}>
+              <option value="">All classes</option>
+              <option value="Std - 11">Std - 11</option>
+              <option value="Std - 12">Std - 12</option>
+            </select>
+          </label>
+          <label className="field">
             Course / Standard
             <select value={course} onChange={(e) => setCourse(e.target.value)}>
               <option value="">All courses</option>
-              <option value="11">11</option>
-              <option value="12">12</option>
+              {COURSE_OPTIONS.map((option) => <option key={option}>{option}</option>)}
             </select>
           </label>
           <label className="field">
             Session
             <select value={session} onChange={(e) => setSession(e.target.value)}>
               <option value="">All sessions</option>
-              <option>Morning</option>
-              <option>Evening</option>
+              {[...new Set(students.map((s) => s.session).filter(Boolean))].map((option) => <option key={option}>{option}</option>)}
             </select>
           </label>
           <label className="field">
@@ -291,7 +327,7 @@ export default function Attendance() {
         </div>
         {loading ? (
           <p role="status">Loading attendance…</p>
-        ) : !students.filter(matches).length ? (
+        ) : !visibleStudents.length ? (
           <p className="empty">
             No students match. Change filters or confirm an admission from Demo sessions. Use Edit
             in Admissions to assign existing students a course and session.
@@ -303,13 +339,16 @@ export default function Attendance() {
                 <tr>
                   <th>Student</th>
                   <th>Contact</th>
+                  <th>Parent WhatsApp</th>
                   <th>Attendance</th>
                 </tr>
               </thead>
               <tbody>
-                {students.filter(matches).map((s) => (
+                {visibleStudents.map((s) => (
                   <tr key={s.id}>
                     <td>
+                      <label className="attendance-select">
+                        <input type="checkbox" checked={selectedWhatsApp.includes(s.id)} onChange={() => toggleWhatsApp(s.id)} aria-label={`Select ${s.name} for WhatsApp`} />
                       <button
                         className="attendance-name"
                         disabled={busy}
@@ -320,8 +359,10 @@ export default function Attendance() {
                           Course {s.course || 'Unassigned'} · {s.session || 'Unassigned'}
                         </small>
                       </button>
+                      </label>
                     </td>
                     <td>{s.contact || 'No contact saved'}</td>
+                    <td>{s.parentContact || 'No parent WhatsApp saved'}</td>
                     <td>
                       <fieldset className="attendance-radios" disabled={busy}>
                         <legend className="sr-only">Attendance for {s.name}</legend>
@@ -365,6 +406,30 @@ export default function Attendance() {
           >
             Confirm attendance
           </button>
+        </div>
+      </section>
+      <section className="panel attendance-whatsapp">
+        <div className="whatsapp-heading">
+          <div>
+            <h2>WhatsApp click-to-chat</h2>
+            <p>Prepare a message, then open one parent chat at a time. You press Send manually in WhatsApp.</p>
+          </div>
+          <span className="whatsapp-count">{selectedStudents.length} selected</span>
+        </div>
+        <div className="whatsapp-layout">
+          <div className="whatsapp-controls">
+            <div className="whatsapp-actions">
+              <button onClick={() => setSelectedWhatsApp(visibleStudents.map((s) => s.id))} disabled={!visibleStudents.length}>Select filtered students</button>
+              <button onClick={() => setSelectedWhatsApp([])} disabled={!selectedStudents.length}>Clear selection</button>
+            </div>
+            <label className="field">Message template<select value={messageTemplate} onChange={(e) => { setMessageTemplate(e.target.value); setMessageText(buildWhatsAppMessage(messageTarget, e.target.value)) }}><option value="absent">Attendance absent notification</option><option value="present">Attendance present confirmation</option><option value="summary">Attendance summary</option></select></label>
+            <label className="field">Message for next parent<textarea value={messageText || buildWhatsAppMessage(messageTarget)} onChange={(e) => setMessageText(e.target.value)} placeholder="Select a student to preview a personalized message" /></label>
+          </div>
+          <div className="whatsapp-queue">
+            <strong>Sending queue</strong>
+            {!selectedStudents.length ? <p>Select students from the daily register using the checkbox.</p> : <ol>{selectedStudents.map((s) => <li key={s.id}><span><b>{s.name}</b><small>{s.parentName || 'Parent/Guardian'} · {s.parentContact || 'No WhatsApp number'}</small></span>{normalizeWhatsApp(s.parentContact) ? <span className="queue-ready">Ready</span> : <span className="queue-missing">Missing number</span>}</li>)}</ol>}
+            <button className="primary whatsapp-send" onClick={sendNextWhatsApp} disabled={!selectedStudents.length}>Open next WhatsApp chat</button>
+          </div>
         </div>
       </section>
       <section className="panel attendance-report">
@@ -453,16 +518,16 @@ export default function Attendance() {
         )}
       </section>
       <section className="panel attendance-delivery">
-        <h2>Message delivery</h2>
+        <h2>WhatsApp sending</h2>
         {!data?.messagingConfigured && (
           <p className="form-note">
-            Message delivery needs a configured provider. Queued messages stay saved until delivery
-            is configured.
+            Use the WhatsApp click-to-chat panel above. No provider, API, automation, or subscription
+            is required.
           </p>
         )}
         <p className="form-note">
-          Welcome messages are sent once per admitted student when messaging is selected.
-          Confirmation queues this week's recorded-day totals. Refresh to see delivery updates.
+          WhatsApp opens one parent chat at a time. Review the prefilled message and press Send
+          manually in WhatsApp.
         </p>
         {!data?.messages.length ? (
           <p>No messages queued yet.</p>
@@ -549,18 +614,7 @@ export default function Attendance() {
             <p>
               {date}: {present} present, {students.length - present} absent.
             </p>
-            <label>
-              <input
-                type="checkbox"
-                checked={sendMessages}
-                disabled={busy}
-                onChange={(e) => setSendMessages(e.target.checked)}
-              />{' '}
-              Send each student their weekly totals and a welcome message if not sent before
-            </label>
-            {!data.messagingConfigured && sendMessages && (
-              <p>Messages will remain queued until a provider is configured.</p>
-            )}
+            <p className="form-note">Attendance confirmation only saves the register. Use WhatsApp click-to-chat above when you are ready to contact parents.</p>
             {error && (
               <p className="error" role="alert">
                 {error}
@@ -646,7 +700,7 @@ export default function Attendance() {
               Export CSV
             </button>
             <button className="primary" disabled={busy || !history?.total} onClick={sendReport}>
-              {busy ? 'Queuing…' : 'Send summary message'}
+              Add to WhatsApp queue
             </button>
           </div>
         </Modal>

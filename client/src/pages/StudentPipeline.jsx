@@ -4,6 +4,9 @@ import { Modal, PageHead } from '../components/UI'
 import { request } from '../utils/api'
 import { AnswerValue } from '../components/StudentPhoto'
 import AdmissionFields from '../components/AdmissionFields'
+import { COURSE_OPTIONS } from '../data/courses'
+import { courseLabel } from '../data/courses'
+import { today } from '../utils/rules'
 
 const emptyAdmission = {
   totalFees: '',
@@ -12,6 +15,15 @@ const emptyAdmission = {
   paid: '0',
   course: '',
   session: '',
+  discounted: false,
+  installmentPlan: [{ date: '', amount: '' }],
+  paymentMethod: '',
+  paymentDate: today,
+  chequeNumber: '',
+  chequeName: '',
+  chequeBranch: '',
+  upiCode: '',
+  neftReference: '',
 }
 
 const titles = {
@@ -38,7 +50,7 @@ export default function StudentPipeline({ stage }) {
     request(`${base}/records?stage=${stage}`)
       .then((rows) => {
         if (active) {
-          setRecords(rows)
+          setRecords(rows.map((row) => ({ ...row, course: courseLabel(row.course) })))
           setError('')
         }
       })
@@ -100,6 +112,7 @@ export default function StudentPipeline({ stage }) {
   const visible = records.filter((r) =>
     [...r.answers.row, r.notes, r.demoAt].join(' ').toLowerCase().includes(search.toLowerCase()),
   )
+  const courseOptions = [...new Set([...COURSE_OPTIONS, ...records.flatMap((record) => record.answers.headers.reduce((found, header, index) => /course/i.test(header) && record.answers.row[index] ? [...found, record.answers.row[index]] : found, []))])]
   return (
     <>
       <PageHead
@@ -146,6 +159,8 @@ export default function StudentPipeline({ stage }) {
           <p className="empty">
             No students in this section{search ? ' match your search' : ' yet'}.
           </p>
+        ) : stage === 'demo' || stage === 'admission' ? (
+          <div className="table-wrap"><table className="pipeline-table"><thead><tr><th>Student response</th><th>{stage === 'demo' ? 'Demo schedule' : 'Course'}</th><th>{stage === 'demo' ? 'Notes' : 'Batch'}</th><th>Fees</th><th>Actions</th></tr></thead><tbody>{visible.map((record) => <tr key={record.id}><td><strong>{record.answers.row[record.answers.headers.findIndex((h) => /name/i.test(h))] || 'Unnamed student'}</strong><small>{record.answers.row.join(' · ')}</small></td><td>{stage === 'demo' ? (record.demoAt ? record.demoAt.replace('T', ' at ') : 'Not scheduled') : (record.course || 'Not selected')}</td><td>{stage === 'demo' ? (record.notes || '—') : (record.session || 'Not selected')}</td><td>{stage === 'admission' ? `₹${record.totalFees || 0} · Paid ₹${record.paid || 0}` : '—'}</td><td><div className="actions"><button onClick={() => setEditor(structuredClone(record))}>Edit</button>{stage === 'demo' && <><button onClick={() => setAction({ record, stage: 'admission' })}>Confirmed → Admission</button><button onClick={() => setAction({ record, stage: 'preview' })}>Preview</button></>}<button className="danger-text" onClick={() => setAction({ record, stage: 'deleted' })}>Delete</button></div></td></tr>)}</tbody></table></div>
         ) : (
           <div className="student-grid">
             {visible.map((record) => (
@@ -205,7 +220,8 @@ export default function StudentPipeline({ stage }) {
                       <button
                         className="primary"
                         onClick={() => {
-                          setAdmission({ ...emptyAdmission })
+                          const courseIndex = record.answers.headers.findIndex((header) => /course/i.test(header))
+                          setAdmission({ ...emptyAdmission, course: courseIndex >= 0 ? record.answers.row[courseIndex] : '' })
                           setAction({ record, stage: 'admission' })
                         }}
                       >
@@ -266,7 +282,7 @@ export default function StudentPipeline({ stage }) {
                 />
               </label>
             </div>
-            {stage === 'admission' && <AdmissionFields value={editor} onChange={setEditor} />}
+            {stage === 'admission' && <AdmissionFields value={editor} onChange={setEditor} courseOptions={courseOptions} />}
             {error && (
               <p className="error" role="alert">
                 {error}
@@ -290,20 +306,23 @@ export default function StudentPipeline({ stage }) {
               ? stage === 'promotional'
                 ? 'Delete permanently?'
                 : 'Delete student record?'
-              : `Move to ${titles[action.stage]}?`
+              : action.stage === 'preview'
+                ? 'Demo preview'
+                : `Move to ${titles[action.stage]}?`
           }
           onClose={() => !busy && setAction(null)}
         >
           <div className="modal-content">
             {action.stage === 'admission' && (
-              <AdmissionFields value={admission} onChange={setAdmission} />
+              <AdmissionFields value={admission} onChange={setAdmission} courseOptions={courseOptions} />
             )}
+            {action.stage === 'preview' && <><h3>Demo preview</h3><p>{action.record.answers.row.join(' · ')}</p><p>{action.record.demoAt || 'No schedule set'}</p><p>{action.record.notes || 'No notes added'}</p></>}
             <p>
               {action.stage === 'deleted'
                 ? stage === 'promotional'
                   ? 'This permanently removes the saved student details and attendance. This cannot be undone. The original Google response remains marked as imported.'
                   : 'This removes the student from this section and moves them to the Promotional List with their saved details.'
-                : `The student will leave ${titles[stage].toLowerCase()} and appear in ${titles[action.stage].toLowerCase()} with all saved details.`}
+                : action.stage === 'preview' ? '' : `The student will leave ${titles[stage].toLowerCase()} and appear in ${titles[action.stage].toLowerCase()} with all saved details.`}
             </p>
             {error && (
               <p className="error" role="alert">
@@ -315,9 +334,9 @@ export default function StudentPipeline({ stage }) {
             <button disabled={busy} onClick={() => setAction(null)}>
               Cancel
             </button>
-            <button className="primary" disabled={busy} onClick={move}>
+            {action.stage !== 'preview' && <button className="primary" disabled={busy} onClick={move}>
               {busy ? 'Saving...' : 'Confirm'}
-            </button>
+            </button>}
           </div>
         </Modal>
       )}
