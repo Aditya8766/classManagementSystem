@@ -99,3 +99,121 @@
   width: 30px;
   height: 30px;
 }
+.mobile-enquiry-sort {
+  display: none;
+}
+@media (max-width: 760px) {
+  .enquiry-table-wrap {
+    overflow: visible;
+  }
+  .mobile-enquiry-sort {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-enquiry-sort .field {
+    min-width: 0;
+  }
+  .mobile-enquiry-sort select {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .mobile-enquiry-sort button {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+  .enquiry-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+  }
+  .workspace-content .panel .enquiry-table {
+    width: 100%;
+    min-width: 0;
+  }
+  .enquiry-table thead {
+    display: none;
+  }
+  .enquiry-table tbody {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+  }
+  .enquiry-table tbody tr {
+    display: block;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 12px #19324d0a;
+  }
+  .enquiry-table tbody tr:hover td {
+    background: transparent;
+  }
+  .enquiry-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid #edf1f4;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .enquiry-table td::before {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    content: attr(data-label);
+  }
+  .enquiry-table td.photo-column {
+    text-align: left;
+  }
+  .enquiry-table .student-photo {
+    margin: 0;
+  }
+  .enquiry-table td:last-child {
+    padding-bottom: 2px;
+    border-bottom: 0;
+  }
+  .enquiry-table td:last-child::before {
+    content: 'Actions';
+  }
+  .enquiry-table .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+  }
+  .enquiry-table .actions button {
+    min-height: 44px;
+    padding: 8px;
+  }
+  .table-pagination {
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px;
+  }
+  .table-pagination button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 420px) {
+  .mobile-enquiry-sort {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .enquiry-table .actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -160,7 +160,69 @@ export default function StudentPipeline({ stage }) {
             No students in this section{search ? ' match your search' : ' yet'}.
           </p>
         ) : stage === 'demo' || stage === 'admission' ? (
-          <div className="table-wrap"><table className="pipeline-table"><thead><tr><th>Student response</th><th>{stage === 'demo' ? 'Demo schedule' : 'Course'}</th><th>{stage === 'demo' ? 'Notes' : 'Batch'}</th><th>Fees</th><th>Actions</th></tr></thead><tbody>{visible.map((record) => <tr key={record.id}><td><strong>{record.answers.row[record.answers.headers.findIndex((h) => /name/i.test(h))] || 'Unnamed student'}</strong><small>{record.answers.row.join(' · ')}</small></td><td>{stage === 'demo' ? (record.demoAt ? record.demoAt.replace('T', ' at ') : 'Not scheduled') : (record.course || 'Not selected')}</td><td>{stage === 'demo' ? (record.notes || '—') : (record.session || 'Not selected')}</td><td>{stage === 'admission' ? `₹${record.totalFees || 0} · Paid ₹${record.paid || 0}` : '—'}</td><td><div className="actions"><button onClick={() => setEditor(structuredClone(record))}>Edit</button>{stage === 'demo' && <><button onClick={() => setAction({ record, stage: 'admission' })}>Confirmed → Admission</button><button onClick={() => setAction({ record, stage: 'preview' })}>Preview</button></>}<button className="danger-text" onClick={() => setAction({ record, stage: 'deleted' })}>Delete</button></div></td></tr>)}</tbody></table></div>
+          <div className="table-wrap">
+            <table className="pipeline-table">
+              <thead>
+                <tr>
+                  <th>Student response</th>
+                  <th>{stage === 'demo' ? 'Demo schedule' : 'Course'}</th>
+                  <th>{stage === 'demo' ? 'Notes' : 'Batch'}</th>
+                  <th>Fees</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((record) => (
+                  <tr key={record.id}>
+                    <td data-label="Student response">
+                      <strong>
+                        {record.answers.row[
+                          record.answers.headers.findIndex((h) => /name/i.test(h))
+                        ] || 'Unnamed student'}
+                      </strong>
+                      <small>{record.answers.row.join(' · ')}</small>
+                    </td>
+                    <td data-label={stage === 'demo' ? 'Demo schedule' : 'Course'}>
+                      {stage === 'demo'
+                        ? record.demoAt
+                          ? record.demoAt.replace('T', ' at ')
+                          : 'Not scheduled'
+                        : record.course || 'Not selected'}
+                    </td>
+                    <td data-label={stage === 'demo' ? 'Notes' : 'Batch'}>
+                      {stage === 'demo' ? record.notes || '—' : record.session || 'Not selected'}
+                    </td>
+                    <td data-label="Fees">
+                      {stage === 'admission'
+                        ? `₹${record.totalFees || 0} · Paid ₹${record.paid || 0}`
+                        : '—'}
+                    </td>
+                    <td data-label="Actions">
+                      <div className="actions">
+                        <button onClick={() => setEditor(structuredClone(record))}>Edit</button>
+                        {stage === 'demo' && (
+                          <>
+                            <button onClick={() => setAction({ record, stage: 'admission' })}>
+                              Confirmed → Admission
+                            </button>
+                            <button onClick={() => setAction({ record, stage: 'preview' })}>
+                              Preview
+                            </button>
+                          </>
+                        )}
+                        <button
+                          className="danger-text"
+                          onClick={() => setAction({ record, stage: 'deleted' })}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <div className="student-grid">
             {visible.map((record) => (

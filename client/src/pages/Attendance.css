@@ -197,6 +197,285 @@
   .whatsapp-heading { flex-direction: column; }
   .attendance-whatsapp { padding: 18px !important; }
 }
+@media (max-width: 760px) {
+  .attendance-page {
+    gap: 14px;
+  }
+  .attendance-page .page-head {
+    margin-bottom: 4px;
+  }
+  .attendance-page .attendance-controls .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px;
+  }
+  .attendance-page .attendance-controls .field {
+    width: 100%;
+    min-width: 0;
+  }
+  .attendance-page .attendance-controls .field input,
+  .attendance-page .attendance-controls .field select {
+    width: 100%;
+    min-height: 46px;
+    font-size: 16px;
+  }
+  .attendance-page .attendance-controls .toolbar > .button,
+  .attendance-page .attendance-controls .toolbar > button {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px;
+    text-align: center;
+  }
+  .attendance-page .attendance-controls .toolbar > span {
+    grid-column: 1 / -1;
+    line-height: 1.5;
+  }
+  .attendance-page .daily-register > .form-note {
+    padding: 0 2px 12px;
+    line-height: 1.5;
+  }
+  .attendance-page .daily-register > .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    padding: 12px 0;
+  }
+  .attendance-page .daily-register > .toolbar > span {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .attendance-page .daily-register > .toolbar > button,
+  .attendance-page .daily-register > .form-footer > button {
+    width: 100%;
+    min-height: 48px;
+  }
+  .attendance-page .daily-register > .form-footer {
+    position: sticky;
+    bottom: 8px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    margin: 0 -4px -4px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fffffff2;
+    box-shadow: 0 6px 20px #19324d1a;
+  }
+  .attendance-page .daily-register > .form-footer > span {
+    line-height: 1.5;
+  }
+  .attendance-page .table-wrap {
+    margin: 12px 0;
+    overflow: visible;
+  }
+  .attendance-page .mobile-student-table,
+  .attendance-page .mobile-student-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .attendance-page .mobile-student-table {
+    table-layout: auto;
+  }
+  .attendance-page .mobile-student-table thead {
+    display: none;
+  }
+  .attendance-page .mobile-student-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 12px #19324d0a;
+  }
+  .attendance-page .mobile-student-table td {
+    display: block;
+    min-width: 0;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid #edf1f4;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  .attendance-page .mobile-student-table td:first-child {
+    padding-top: 6px;
+  }
+  .attendance-page .mobile-student-table td:nth-child(2)::before,
+  .attendance-page .mobile-student-table td:nth-child(3)::before {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    content: attr(data-label);
+  }
+  .attendance-page .mobile-student-table td:last-child {
+    padding-bottom: 4px;
+    border-bottom: 0;
+  }
+  .attendance-page .attendance-select {
+    align-items: flex-start;
+  }
+  .attendance-page .attendance-select input {
+    width: 20px;
+    height: 20px;
+    margin: 3px 0 0;
+  }
+  .attendance-page .attendance-select .attendance-name {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .attendance-page .attendance-select .attendance-name small {
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .attendance-page .attendance-radios {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .attendance-page .attendance-radios label {
+    justify-content: center;
+    min-height: 46px;
+    padding: 8px;
+    font-size: 13px;
+  }
+  .attendance-page .whatsapp-heading {
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+  .attendance-page .whatsapp-heading p {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .attendance-page .whatsapp-count {
+    align-self: flex-start;
+  }
+  .attendance-page .whatsapp-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-top: 14px;
+  }
+  .attendance-page .whatsapp-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .attendance-page .whatsapp-actions button {
+    min-height: 46px;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .attendance-page .whatsapp-controls .field {
+    min-width: 0;
+    gap: 7px;
+  }
+  .attendance-page .whatsapp-controls select,
+  .attendance-page .whatsapp-controls textarea {
+    width: 100%;
+    font-size: 16px;
+  }
+  .attendance-page .whatsapp-controls textarea {
+    min-height: 170px;
+    line-height: 1.5;
+  }
+  .attendance-page .whatsapp-queue {
+    padding: 14px;
+  }
+  .attendance-page .whatsapp-queue ol {
+    max-height: 220px;
+    padding-left: 20px;
+  }
+  .attendance-page .whatsapp-queue li {
+    align-items: flex-start;
+    padding: 12px 0 12px 2px;
+  }
+  .attendance-page .whatsapp-send {
+    min-height: 50px;
+    position: sticky;
+    bottom: 8px;
+    z-index: 1;
+  }
+  .attendance-page .attendance-report > .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .attendance-page .attendance-report > .toolbar h2,
+  .attendance-page .attendance-report > .toolbar .field {
+    grid-column: 1 / -1;
+  }
+  .attendance-page .attendance-report > .toolbar .field {
+    width: 100%;
+    min-width: 0;
+  }
+  .attendance-page .attendance-report > .toolbar button {
+    min-height: 44px;
+  }
+  .attendance-page .mobile-report-table,
+  .attendance-page .mobile-report-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .attendance-page .mobile-report-table {
+    table-layout: auto;
+  }
+  .attendance-page .mobile-report-table thead {
+    display: none;
+  }
+  .attendance-page .mobile-report-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .attendance-page .mobile-report-table td {
+    min-width: 0;
+    padding: 8px 4px;
+    border: 0;
+    text-align: center;
+  }
+  .attendance-page .mobile-report-table td:first-child {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .attendance-page .mobile-report-table td[data-label]::before {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 10px;
+    content: attr(data-label);
+  }
+  .attendance-page .attendance-student-report {
+    max-height: 55dvh;
+    padding: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .attendance-page .attendance-controls .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .attendance-page .attendance-controls .toolbar > span {
+    grid-column: auto;
+  }
+  .attendance-page .whatsapp-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media print {
   .flow-header,
   .workspace-context,

@@ -30,6 +30,8 @@ npm run dev
 
 Open http://localhost:5173. The API runs at http://127.0.0.1:3001/api. On Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm`.
 
+To open the development client on a phone on the same Wi-Fi, run `npm run dev --workspace client -- --host 0.0.0.0` and visit `http://<computer-LAN-IP>:5173`. In development, Vite proxies `/api` requests to the loopback backend, so the API does not need to be exposed to the network.
+
 Optional: copy `client/.env.example` to `client/.env` and `server/.env.example` to `server/.env`. Restart development servers after changing environment variables. The client uses VITE_API_URL; the server uses PORT, HOST, CORS_ORIGIN (comma-separated origins), and DATABASE_PATH (relative to server/).
 
 Commands: `npm run dev:client`, `npm run dev:server`, `npm run build`, `npm start`, `npm test`, and `npm run lint`. Development runs both processes with labeled output and stops both when one exits. Build output is `client/dist/`. `npm start` runs the API; to view the built client locally use `npm run preview --workspace client` and add its origin (normally http://localhost:4173) to CORS_ORIGIN. The backend does not serve the frontend bundle.

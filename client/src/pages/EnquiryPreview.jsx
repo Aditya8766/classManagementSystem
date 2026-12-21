@@ -149,6 +149,29 @@ export default function EnquiryPreview() {
           </p>
         ) : (
           <div className="table-wrap enquiry-table-wrap">
+            <div className="mobile-enquiry-sort">
+              <label className="field">
+                Sort enquiries
+                <select
+                  aria-label="Sort enquiries"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                >
+                  <option value="">Default order</option>
+                  {data.headers.map((header, index) => (
+                    <option key={header + index} value={header}>
+                      {header || `Answer ${index + 1}`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                aria-label="Toggle sort direction"
+                onClick={() => setDirection((current) => (current === 'asc' ? 'desc' : 'asc'))}
+              >
+                {direction === 'asc' ? 'Ascending' : 'Descending'}
+              </button>
+            </div>
             <table className="enquiry-table">
               <thead>
                 <tr>
@@ -176,14 +199,21 @@ export default function EnquiryPreview() {
                   return (
                     <tr className={added ? 'enquiry-added' : ''} key={id}>
                       {orderedColumns(data.headers).map(({ header, index }) => (
-                        <td className={isPhoto(header) ? 'photo-column' : ''} key={header + index} title={String(row[index] || '')}>
+                        <td
+                          className={isPhoto(header) ? 'photo-column' : ''}
+                          data-label={header || `Answer ${index + 1}`}
+                          key={header + index}
+                          title={String(row[index] || '')}
+                        >
                           <AnswerValue header={header} value={row[index]} />
                         </td>
                       ))}
-                      <td><div className="actions"><button onClick={() => setEditing({ id, row: [...row] })}>Edit</button>
-                        <button disabled={added || !!adding} onClick={() => add(id)}>
-                          {added ? 'Already added' : adding === id ? 'Adding...' : 'Add enquiry'}
-                        </button>
+                      <td data-label="Actions">
+                        <div className="actions">
+                          <button onClick={() => setEditing({ id, row: [...row] })}>Edit</button>
+                          <button disabled={added || !!adding} onClick={() => add(id)}>
+                            {added ? 'Already added' : adding === id ? 'Adding...' : 'Add enquiry'}
+                          </button>
                         </div>
                       </td>
                     </tr>

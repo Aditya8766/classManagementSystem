@@ -84,6 +84,362 @@
   margin: 0;
   flex-wrap: wrap;
 }
+
+@media (max-width: 760px) {
+.flow-main,
+main {
+  width: 100%;
+  min-width: 0;
+  padding: 20px 14px;
+}
+
+.flow-header {
+  min-height: 64px;
+  padding: 12px 14px;
+  flex-wrap: nowrap;
+}
+
+.flow-header .brand {
+  min-width: 0;
+  padding: 0;
+  font-size: 15px;
+}
+
+.flow-header > .button {
+  min-height: 42px;
+  padding: 8px 11px;
+}
+
+.workspace-context {
+  align-items: flex-start;
+}
+
+.workspace-context .card-actions {
+  width: 100%;
+}
+
+.workspace-context .card-actions > .button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.workspace-layout > .workspace-tiles.nav-open {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.workspace-tile {
+  min-height: 92px;
+  aspect-ratio: auto;
+}
+
+.workspace-content,
+.panel,
+.table-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.workspace-content > .page-head {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.workspace-content > .page-head > div {
+  min-width: 0;
+}
+
+.workspace-content > .page-head h1 {
+  font-size: clamp(22px, 7vw, 29px);
+}
+
+.workspace-content > .page-head > button {
+  min-height: 44px;
+  flex: 0 0 auto;
+}
+
+.company-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.company-card,
+.context-card {
+  min-width: 0;
+  padding: 20px;
+}
+
+.card-actions > .button,
+.card-actions > button {
+  min-height: 44px;
+}
+
+.workspace-content .toolbar {
+  padding: 14px;
+  gap: 10px;
+}
+
+.workspace-content .toolbar > input,
+.workspace-content .toolbar > select,
+.workspace-content .toolbar .search {
+  width: 100%;
+  max-width: 100%;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.workspace-content table {
+  font-size: 12px;
+}
+
+.workspace-content table th,
+.workspace-content table td {
+  padding: 12px;
+}
+
+.workspace-content .panel .pipeline-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.workspace-content .pipeline-table thead {
+  display: none;
+}
+
+.workspace-content .pipeline-table tbody {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.workspace-content .pipeline-table tbody tr {
+  display: block;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px #19324d0a;
+}
+
+.workspace-content .pipeline-table td {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #edf1f4;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.workspace-content .pipeline-table td::before {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  content: attr(data-label);
+}
+
+.workspace-content .pipeline-table td:first-child small {
+  display: block;
+  max-width: none;
+  margin-top: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.workspace-content .pipeline-table td:last-child {
+  min-width: 0;
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.workspace-content .pipeline-table .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.workspace-content .pipeline-table .actions button {
+  min-height: 44px;
+  padding: 8px;
+}
+
+.workspace-content .fees-table,
+.workspace-content .results-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.workspace-content .fees-table thead,
+.workspace-content .results-table thead {
+  display: none;
+}
+
+.workspace-content .fees-table tbody,
+.workspace-content .results-table tbody {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.workspace-content .fees-table tbody tr,
+.workspace-content .results-table tbody tr {
+  display: block;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px #19324d0a;
+}
+
+.workspace-content .fees-table td,
+.workspace-content .results-table td {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #edf1f4;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.workspace-content .fees-table td::before,
+.workspace-content .results-table td::before {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  content: attr(data-label);
+}
+
+.workspace-content .fees-table td:last-child,
+.workspace-content .results-table td:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.workspace-content .fees-table td:last-child button,
+.workspace-content .results-table input[type='number'] {
+  width: 100%;
+  min-height: 44px;
+}
+
+.workspace-content .actions {
+  min-width: 170px;
+}
+
+.student-grid {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px;
+}
+
+.student-card {
+  padding: 16px;
+}
+
+.workspace-content .form-grid,
+.flow-app .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px;
+}
+
+.installment-plan .installment {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace-content .form-footer,
+.flow-app .form-footer {
+  flex-wrap: wrap;
+  padding: 14px 16px;
+}
+
+.workspace-content .form-footer > button,
+.flow-app .form-footer > button {
+  min-height: 44px;
+  flex: 1 1 auto;
+}
+
+.workspace-content dialog,
+.flow-app dialog {
+  width: calc(100% - 16px);
+  max-width: none;
+  max-height: calc(100dvh - 16px);
+  margin: auto 8px 8px;
+  border-radius: 16px;
+  overflow-y: auto;
+}
+
+.flow-app footer {
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.6;
+}
+
+.flow-app footer span {
+  text-align: left;
+}
+}
+
+@media (max-width: 420px) {
+.flow-main,
+main {
+  padding: 16px 12px;
+}
+
+.workspace-context .card-actions {
+  flex-direction: column;
+}
+
+.workspace-tile {
+  min-height: 82px;
+  padding: 8px;
+  font-size: 10px;
+}
+
+.tile-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.workspace-content > .page-head {
+  flex-direction: column;
+}
+
+.workspace-content > .page-head > button {
+  width: 100%;
+}
+
+.card-actions {
+  width: 100%;
+}
+
+.card-actions > .button,
+.card-actions > button {
+  flex: 1 1 auto;
+}
+}
+
 .attendance-radios label {
   display: flex;
   align-items: center;

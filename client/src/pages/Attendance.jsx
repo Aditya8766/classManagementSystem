@@ -121,7 +121,7 @@ export default function Attendance() {
     (s.name + ' ' + s.contact).toLowerCase().includes(search.toLowerCase())
   const students = (data?.students || []).filter((s) => !s.admittedAt || s.admittedAt <= date)
   const visibleStudents = students.filter(matches)
-  const selectedStudents = visibleStudents.filter((s) => selectedWhatsApp.includes(s.id))
+  const selectedStudents = students.filter((s) => selectedWhatsApp.includes(s.id))
   const messageTarget = selectedStudents[0]
   const normalizeWhatsApp = (value) => {
     const digits = String(value || '').replace(/\D/g, '')
@@ -361,8 +361,8 @@ export default function Attendance() {
                       </button>
                       </label>
                     </td>
-                    <td>{s.contact || 'No contact saved'}</td>
-                    <td>{s.parentContact || 'No parent WhatsApp saved'}</td>
+                    <td data-label="Student contact">{s.contact || 'No contact saved'}</td>
+                    <td data-label="Parent WhatsApp">{s.parentContact || 'No parent WhatsApp saved'}</td>
                     <td>
                       <fieldset className="attendance-radios" disabled={busy}>
                         <legend className="sr-only">Attendance for {s.name}</legend>
